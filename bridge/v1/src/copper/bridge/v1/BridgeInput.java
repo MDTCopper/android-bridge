@@ -9,6 +9,8 @@ import copper.bridge.util.WireCharBuffer;
 
 import com.badlogic.gdx.*;
 
+import io.anuke.ucore.core.Core;
+
 
 
 import java.util.*;
@@ -97,7 +99,10 @@ public class BridgeInput implements Input {
 
         @Override
         public void pointerCancel() {
+            // no synthetic release: the game's tap handling would turn a cancel into a click where the finger was.
+            // The scene still has to hear that the press is over, which releaseScenePress does without a release.
             clearPointers();
+            releaseScenePress();
         }
 
         @Override
@@ -215,6 +220,7 @@ public class BridgeInput implements Input {
         Arrays.fill(downState, false);
         Arrays.fill(justPressed, false);
         clearPointers();
+        releaseScenePress();
     }
 
     private void clearPointers() {
@@ -229,6 +235,18 @@ public class BridgeInput implements Input {
         }
         mouseLastX = 0;
         mouseLastY = 0;
+    }
+
+    /**
+     * The scene holds the press of whatever took it until it hears a release, and a listener that used that press to
+     * switch itself off - a scroll pane does it while a text field under the finger is pressed, because a field needs
+     * the drags a pan would eat - has nothing else to switch it back on. A touch stream that ends without a release,
+     * which is what a dialog opening or the activity losing focus leaves behind, therefore has to be cancelled in the
+     * one place arc expects it: a focus cancel reaches every listener that holds the press, and no listener may read
+     * it as a click where the finger was.
+     */
+    private static void releaseScenePress() {
+        if (Core.scene != null) Core.scene.cancelTouchFocus();
     }
 
     private int freePointerIndex() {

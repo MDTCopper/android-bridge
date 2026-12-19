@@ -3,6 +3,7 @@
 
 #include "gen/bus.h"
 
+#include <cstdint>
 #include <jni.h>
 
 namespace copper::bridge::bus::Handlers {
@@ -16,6 +17,9 @@ namespace copper::bridge::bus::Handlers {
 
     // A static row's declaring class, resolved once and kept as a global reference.
     jclass ResolveOwner(jni::Side side, const gen::Bus::CallEntry& entry);
+
+    // Instantiates the trailing callback responder for a post row with explicit callbacks, caching class & ctor.
+    jobject NewCallback(JNIEnv* env, jni::Side side, const gen::Bus::CallEntry& entry, int64_t requestId);
 
 } // namespace copper::bridge::bus::Handlers
 

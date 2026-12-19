@@ -26,11 +26,6 @@ final class CppHeader {
                 #include <jni.h>
                 #include <cstdint>
 
-                // This header declares the bus's rows inside the generated bus namespace, so a row has exactly one
-                // name; the hand-written bus includes this header, never the other way round. The bus's own four JNI
-                // entry points are not declared here - each is declared beside the file that implements it - and
-                // neither are the generated stubs, which stay in internal/bus.h because a generated JNI function gets
-                // no public header. The registration tables are written with every other table, in gen/binding.cpp.
                 #include "jni/side.h"
 
                 namespace copper::bridge::gen::Bus {
@@ -48,19 +43,14 @@ final class CppHeader {
                 /** Widest scalar payload of any row, in jint slots; a long or a double is two. */
                 constexpr int MAX_ARGS = {{maxArgs}};
 
-                /** Widest parameter list of any row, the leading request id included. */
+                /** Widest parameter list of any row, including answer prefix or trailing callback object. */
                 constexpr int MAX_PARAMS = {{maxParams}};
 
-                /** Most object parameters on a synchronous row: the caller builds them in the target VM
-                 *  and the message keeps that many global references. An asynchronous row encodes its
-                 *  objects into the box instead, so it is not counted here. */
-                constexpr int MAX_REFS = {{maxRefs}};
-
-                /** Most object parameters on an asynchronous row. A box counts them in one byte. */
+                /** Most object parameters on a queued row. A box counts them in one byte. */
                 constexpr int MAX_BOXED = {{maxBoxed}};
 
-                /** The three channels that travel on a queue and are performed by the pump. */
-                enum class Channel : int8_t { Post, Event, Answer };
+                /** The two channels that travel on a queue and are performed by the pump. */
+                enum class Channel : int8_t { Post, Answer };
 
                 /** One row the pump performs. */
                 struct CallEntry {
@@ -71,14 +61,16 @@ final class CppHeader {
                     const char* owner_class;
                     const char* method_name;
                     const char* descriptor;
-                    /** One character per payload parameter; its length is the count. */
+                    /** One character per wire payload parameter; its length is the count. */
                     const char* param_codes;
-                    /** 'V' normally; anything else on a Post row means the caller waits for it. */
+                    /** Return type code of the target handler method ('V' for void). */
                     char return_code;
                     bool is_static;
-                    /** The first parameter is the request id: it travels as Message.requestId instead of
-                     *  taking a payload slot. On an answer row it is the id the answer belongs to. */
-                    bool leading_request;
+                    /** Auto-generated result Answer kind for a post without explicit callbacks, or Kind::None. */
+                    Kind result_kind;
+                    /** JNI internal class name of the trailing callback responder (e.g. copper/bridge/gen/FooCallback),
+                     *  or nullptr when the handler declares no explicit callbacks. */
+                    const char* callback_class;
                 };
 
                 /** One row performed on the calling thread, with no queue and no wake-up. */
@@ -105,7 +97,6 @@ final class CppHeader {
                 .with("count", processor.rows().size())
                 .with("maxArgs", processor.maxArgs())
                 .with("maxParams", processor.maxParams())
-                .with("maxRefs", processor.maxRefs())
                 .with("maxBoxed", processor.maxBoxed())
                 .render();
     }

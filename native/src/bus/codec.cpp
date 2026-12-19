@@ -1,9 +1,6 @@
 #include "bus/codec.h"
 #include "bus/internal/codec.h"
 
-#include "bus/internal/copy.h"
-#include "bus/internal/row.h"
-#include "jni/env.h"
 #include "bus/message.h"
 #include "bus/internal/type_codes.h"
 #include "util/log.h"
@@ -323,26 +320,6 @@ namespace copper::bridge::bus::Codec {
             message.box.data[0] = static_cast<uint8_t>(written);
         }
 
-        // The synchronous half: the object is rebuilt in the target VM and pinned there for the handler.
-        jobject PutTarget(JNIEnv* from, jni::Side target, char code, const jvalue& value) {
-            if (value.l == nullptr)
-                return nullptr;
-
-            jni::Env targetEnv(target);
-            JNIEnv* to = targetEnv.Get();
-            if (to == nullptr)
-                return nullptr;
-
-            jvalue copy = Copy::CopyValue(from, to, code, value);
-            if (copy.l == nullptr)
-                return nullptr;
-
-            jobject global = to->NewGlobalRef(copy.l);
-            to->DeleteLocalRef(copy.l);
-            if (global == nullptr)
-                to->ExceptionClear();
-            return global;
-        }
 
     } // namespace
 
@@ -408,16 +385,8 @@ namespace copper::bridge::bus::Codec {
                 WriteScalar(message.args, args, codes[i], values[i]);
         }
 
-        if (!Row::IsSync(message.kind)) {
+        if (TypeCodes::ObjectCount(codes) > 0)
             PutBoxed(from, message, values, count);
-            return;
-        }
-
-        int refs = 0;
-        for (int i = 0; i < count && codes[i] != '\0'; i++) {
-            if (TypeCodes::IsObject(codes[i]))
-                message.refs[refs++] = PutTarget(from, entry->target, codes[i], values[i]);
-        }
     }
 
 } // namespace copper::bridge::bus::Codec

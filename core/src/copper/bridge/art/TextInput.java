@@ -12,8 +12,7 @@ import copper.bridge.gen.*;
 
 /**
  * The text input dialog. Runs on the main thread and keeps nothing: everything the answer needs is captured
- * by the dialog's own listeners, so two dialogs cannot answer for each other. Only the dialog lives here -
- * raising the system keyboard belongs to the activity, because it hangs off the activity's view.
+ * by the dialog's own listeners via {@link TextInputCallback}, so two dialogs cannot answer for each other.
  */
 public class TextInput {
     private final Activity activity;
@@ -22,9 +21,10 @@ public class TextInput {
         this.activity = activity;
     }
 
-    @ArtPostHandler(callbacks = {"result(String)", "canceled()"})
-    public void textInput(long request, String title, String message, String text, boolean numeric,
-                          boolean multiline, int maxLength, boolean allowEmpty) {
+    @ArtPostCallHandler(callbacks = {"result(String)", "canceled()"})
+    public void textInput(String title, String message, String text, boolean numeric,
+                          boolean multiline, int maxLength, boolean allowEmpty,
+                          TextInputCallback callback) {
         EditText field = new EditText(activity);
         field.setText(text == null ? "" : text);
         if (text != null && !text.isEmpty())
@@ -51,10 +51,9 @@ public class TextInput {
         if (dialog.getWindow() != null)
             dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
 
-        final boolean[] reported = {false};
         // Back and a tap outside are cancellations like any other, and they are the only paths that
         // do not go through one of the buttons.
-        dialog.setOnCancelListener(d -> reportTextInput(reported, request, null));
+        dialog.setOnCancelListener(d -> callback.canceled());
 
         dialog.setOnShowListener(dialogInterface -> {
             field.requestFocus();
@@ -70,22 +69,12 @@ public class TextInput {
             // open, which is the only way to tell the user that something has to be typed.
             if (value.isEmpty() && !allowEmpty)
                 return;
-            reportTextInput(reported, request, value);
+            callback.result(value);
             dialog.dismiss();
         });
         dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener(v -> {
-            reportTextInput(reported, request, null);
+            callback.canceled();
             dialog.dismiss();
         });
-    }
-
-    private void reportTextInput(boolean[] reported, long request, String value) {
-        if (reported[0])
-            return;
-        reported[0] = true;
-        if (value == null)
-            ArtCall.textInputCanceled(request);
-        else
-            ArtCall.textInputResult(request, value);
     }
 }

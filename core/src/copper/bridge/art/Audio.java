@@ -73,7 +73,7 @@ public class Audio {
     //region sound
 
     /** Stages the bytes and hands them to SoundPool; the id it answers is the sound's identity. */
-    @ArtDirectHandler
+    @ArtDirectCallHandler
     public int newSound(String name, byte[] data) {
         File file = stage(name, data);
         if (file == null)
@@ -82,7 +82,7 @@ public class Audio {
     }
 
     /** Starts a stream and answers the handle for it; the stream itself appears on the audio thread. */
-    @ArtDirectHandler
+    @ArtDirectCallHandler
     public int playSound(int sound, float volume, float pitch, float pan, boolean loop) {
         if (sound <= 0 || (!loop && volume <= 0.001f))
             return -1;
@@ -103,7 +103,7 @@ public class Audio {
         return handle;
     }
 
-    @ArtDirectHandler
+    @ArtDirectCallHandler
     public void stopSound(int sound) {
         run(() -> {
             Deque<Integer> streams = streamsOfSound.remove(sound);
@@ -119,17 +119,17 @@ public class Audio {
     }
 
     /** SoundPool pauses and resumes every stream at once; it has no per-sound switch. */
-    @ArtDirectHandler
+    @ArtDirectCallHandler
     public void pauseSound() {
         run(() -> pool().autoPause());
     }
 
-    @ArtDirectHandler
+    @ArtDirectCallHandler
     public void resumeSound() {
         run(() -> pool().autoResume());
     }
 
-    @ArtDirectHandler
+    @ArtDirectCallHandler
     public void stopSoundAt(int sound, int handle) {
         run(() -> {
             Integer stream = streamOfHandle.remove(handle);
@@ -143,7 +143,7 @@ public class Audio {
         });
     }
 
-    @ArtDirectHandler
+    @ArtDirectCallHandler
     public void pauseSoundAt(int handle) {
         run(() -> {
             Integer stream = streamOfHandle.get(handle);
@@ -152,7 +152,7 @@ public class Audio {
         });
     }
 
-    @ArtDirectHandler
+    @ArtDirectCallHandler
     public void resumeSoundAt(int handle) {
         run(() -> {
             Integer stream = streamOfHandle.get(handle);
@@ -161,7 +161,7 @@ public class Audio {
         });
     }
 
-    @ArtDirectHandler
+    @ArtDirectCallHandler
     public void setSoundVolume(int handle, float volume) {
         run(() -> {
             Integer stream = streamOfHandle.get(handle);
@@ -170,7 +170,7 @@ public class Audio {
         });
     }
 
-    @ArtDirectHandler
+    @ArtDirectCallHandler
     public void setSoundPitch(int handle, float pitch) {
         run(() -> {
             Integer stream = streamOfHandle.get(handle);
@@ -179,7 +179,7 @@ public class Audio {
         });
     }
 
-    @ArtDirectHandler
+    @ArtDirectCallHandler
     public void setSoundPan(int handle, float pan, float volume) {
         run(() -> {
             Integer stream = streamOfHandle.get(handle);
@@ -190,7 +190,7 @@ public class Audio {
         });
     }
 
-    @ArtDirectHandler
+    @ArtDirectCallHandler
     public void setSoundLooping(int handle, boolean looping) {
         run(() -> {
             Integer stream = streamOfHandle.get(handle);
@@ -199,7 +199,7 @@ public class Audio {
         });
     }
 
-    @ArtDirectHandler
+    @ArtDirectCallHandler
     public void disposeSound(int sound) {
         run(() -> disposeSoundNow(sound));
     }
@@ -223,7 +223,7 @@ public class Audio {
     //region music
 
     /** Stages the bytes and answers the handle for them; the player is prepared on the first play. */
-    @ArtDirectHandler
+    @ArtDirectCallHandler
     public int newMusic(String name, byte[] data) {
         File file = stage(name, data);
         if (file == null)
@@ -243,7 +243,7 @@ public class Audio {
         return music;
     }
 
-    @ArtDirectHandler
+    @ArtDirectCallHandler
     public void playMusic(int music) {
         MediaPlayer player = musics.get(music);
         if (player == null)
@@ -259,7 +259,7 @@ public class Audio {
         }
     }
 
-    @ArtDirectHandler
+    @ArtDirectCallHandler
     public void pauseMusic(int music) {
         MediaPlayer player = musics.get(music);
         if (player == null)
@@ -273,7 +273,7 @@ public class Audio {
     }
 
     /** Stops and rewinds, which is what arc's own music does; a later play prepares it again. */
-    @ArtDirectHandler
+    @ArtDirectCallHandler
     public void stopMusic(int music) {
         MediaPlayer player = musics.get(music);
         if (player == null)
@@ -288,7 +288,7 @@ public class Audio {
         prepared.remove(music);
     }
 
-    @ArtDirectHandler
+    @ArtDirectCallHandler
     public boolean isMusicPlaying(int music) {
         MediaPlayer player = musics.get(music);
         if (player == null)
@@ -300,7 +300,7 @@ public class Audio {
         }
     }
 
-    @ArtDirectHandler
+    @ArtDirectCallHandler
     public void setMusicLooping(int music, boolean looping) {
         MediaPlayer player = musics.get(music);
         if (player == null)
@@ -312,7 +312,7 @@ public class Audio {
         }
     }
 
-    @ArtDirectHandler
+    @ArtDirectCallHandler
     public void setMusicVolume(int music, float volume) {
         MediaPlayer player = musics.get(music);
         if (player == null)
@@ -320,7 +320,7 @@ public class Audio {
         player.setVolume(volume, volume);
     }
 
-    @ArtDirectHandler
+    @ArtDirectCallHandler
     public void setMusicPan(int music, float pan, float volume) {
         MediaPlayer player = musics.get(music);
         if (player == null)
@@ -329,7 +329,7 @@ public class Audio {
         player.setVolume(gains[0], gains[1]);
     }
 
-    @ArtDirectHandler
+    @ArtDirectCallHandler
     public float getMusicPosition(int music) {
         MediaPlayer player = musics.get(music);
         if (player == null)
@@ -341,7 +341,7 @@ public class Audio {
         }
     }
 
-    @ArtDirectHandler
+    @ArtDirectCallHandler
     public void setMusicPosition(int music, float seconds) {
         MediaPlayer player = musics.get(music);
         if (player == null)
@@ -357,7 +357,7 @@ public class Audio {
         }
     }
 
-    @ArtDirectHandler
+    @ArtDirectCallHandler
     public void disposeMusic(int music) {
         MediaPlayer player = musics.remove(music);
         if (player != null) {
@@ -367,7 +367,7 @@ public class Audio {
     }
 
     /** Called when the game disposes its audio: releases the pool and every player. The staged files stay. */
-    @ArtDirectHandler
+    @ArtDirectCallHandler
     public void disposeAudio() {
         run(() -> {
             for (int sound : new ArrayList<>(streamsOfSound.keySet()))

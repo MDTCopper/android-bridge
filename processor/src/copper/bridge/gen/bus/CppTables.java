@@ -35,9 +35,13 @@ final class CppTables {
         }
 
         List<Template> callEntries = new ArrayList<>();
-        for (Row row : calls)
+        for (Row row : calls) {
+            String resultKind = row.resultAnswer != null ? "Kind::" + row.resultAnswer.enumName : "Kind::None";
+            String callbackClass = row.callbackClass != null
+                    ? "\"" + row.callbackClass.replace('.', '/') + "\""
+                    : "nullptr";
             callEntries.add(Template.of("""
-                    { Kind::{{kind}}, Channel::{{channel}}, jni::Side::{{side}}, "{{owner}}", "{{method}}", "{{descriptor}}", "{{codes}}", '{{return}}', {{isStatic}}, {{leading}} },
+                    { Kind::{{kind}}, Channel::{{channel}}, jni::Side::{{side}}, "{{owner}}", "{{method}}", "{{descriptor}}", "{{codes}}", '{{return}}', {{isStatic}}, {{resultKind}}, {{callbackClass}} },
                     """)
                     .with("kind", row.enumName)
                     .with("channel", row.channel.cpp)
@@ -45,10 +49,12 @@ final class CppTables {
                     .with("owner", row.owner)
                     .with("method", row.method)
                     .with("descriptor", row.descriptor)
-                    .with("codes", row.payloadCodes())
+                    .with("codes", row.paramCodes())
                     .with("return", row.result.code)
                     .with("isStatic", row.isStatic ? "true" : "false")
-                    .with("leading", row.leadingRequest ? "true" : "false"));
+                    .with("resultKind", resultKind)
+                    .with("callbackClass", callbackClass));
+        }
 
         List<Template> directEntries = new ArrayList<>();
         for (Row row : directs)
@@ -60,7 +66,7 @@ final class CppTables {
                     .with("owner", row.owner)
                     .with("method", row.method)
                     .with("descriptor", row.descriptor)
-                    .with("codes", row.payloadCodes())
+                    .with("codes", row.paramCodes())
                     .with("return", row.result.code));
 
         List<Template> names = new ArrayList<>();
@@ -69,31 +75,12 @@ final class CppTables {
                     case Kind::{{kind}}: return "{{name}}";
                     """).with("kind", row.enumName).with("name", row.name));
 
-        List<Template> requests = new ArrayList<>();
-        for (Row row : processor.rows()) {
-            if (row.channel != Channel.POST || row.callbacks.isEmpty())
-                continue;
-            List<Template> answers = new ArrayList<>();
-            for (Callback callback : row.callbacks)
-                answers.add(Template.of("""
-                        case Kind::{{kind}}:
-                        """).with("kind", callback.answer.enumName));
-            requests.add(Template.of("""
-                    {{answers}}
-                        return Kind::{{request}};
-                    """)
-                    .with("answers", Template.join(answers, "\n"))
-                    .with("request", row.enumName));
-        }
-
         return Template.of("""
                 // Generated. Do not edit.
                 #include "bus.h"
 
                 #include "internal/bus.h"
 
-                // The bus's four hand-written entry points, which the two tables at the bottom register. Each is
-                // declared beside the file that implements it, so nothing declares them twice.
                 #include "bus/dispatch.h"
                 #include "bus/handlers.h"
                 #include "bus/waiters.h"
@@ -111,8 +98,6 @@ final class CppTables {
                         {{directIndex}}
                 };
 
-                // How many rows each table has, and the tables themselves: the two lookups above and the walk
-                // are their only readers, so none of these names belongs in the header.
                 constexpr int CALL_COUNT = {{callCount}};
                 constexpr int DIRECT_COUNT = {{directCount}};
 
@@ -134,13 +119,6 @@ final class CppTables {
                     }
                 }
 
-                Kind RequestOf(Kind kind) {
-                    switch (kind) {
-                        {{requests}}
-                        default: return Kind::None;
-                    }
-                }
-
                 const CallEntry* FindCall(Kind kind) {
                     const int id = static_cast<int>(kind);
                     if (id < 0 || id >= KIND_COUNT || CALL_INDEX[id] < 0)
@@ -153,11 +131,6 @@ final class CppTables {
                     if (id < 0 || id >= KIND_COUNT || DIRECT_INDEX[id] < 0)
                         return nullptr;
                     return &DIRECT_ENTRIES[DIRECT_INDEX[id]];
-                }
-
-                bool TakesRequest(Kind kind) {
-                    const CallEntry* entry = FindCall(kind);
-                    return entry != nullptr && entry->leading_request;
                 }
 
                 jni::Side TargetOf(Kind kind) {
@@ -177,7 +150,6 @@ final class CppTables {
                 .with("callEntries", Template.join(callEntries, "\n"))
                 .with("directEntries", Template.join(directEntries, "\n"))
                 .with("names", Template.join(names, "\n"))
-                .with("requests", Template.join(requests, "\n"))
                 .render();
     }
 }

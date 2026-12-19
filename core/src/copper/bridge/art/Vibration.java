@@ -40,14 +40,14 @@ public class Vibration {
         return (Vibrator) context.getSystemService(Context.VIBRATOR_SERVICE);
     }
 
-    @ArtDirectHandler
+    @ArtDirectCallHandler
     public boolean isVibratorAvailable() {
         Vibrator vibrator = vibrator();
         return vibrator != null && vibrator.hasVibrator();
     }
 
     /** Vibrates for this many milliseconds through {@code VibrationEffect}, not the deprecated overload. */
-    @ArtDirectHandler
+    @ArtDirectCallHandler
     public void vibrate(int milliseconds) {
         try {
             Vibrator vibrator = vibrator();
@@ -64,7 +64,7 @@ public class Vibration {
      * Vibrates a waveform: the first entry is the wait before the first pulse, the rest alternate on and off, and
      * {@code repeat} is the index to restart from, or -1. A null pattern means the array never arrived: stop.
      */
-    @ArtDirectHandler
+    @ArtDirectCallHandler
     public void vibrate(long[] pattern, int repeat) {
         try {
             Vibrator vibrator = vibrator();
@@ -80,7 +80,7 @@ public class Vibration {
         }
     }
 
-    @ArtDirectHandler
+    @ArtDirectCallHandler
     public void cancelVibrate() {
         try {
             Vibrator vibrator = vibrator();

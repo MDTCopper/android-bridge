@@ -42,4 +42,8 @@ public final class Names {
     public static String holder(String method) {
         return capitalize(method) + "Holder";
     }
+
+    public static String callback(String method) {
+        return capitalize(method) + "Callback";
+    }
 }

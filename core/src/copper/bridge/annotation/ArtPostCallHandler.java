@@ -8,13 +8,13 @@ import java.lang.annotation.*;
  * <p>Anything that touches a view, starts an activity or does slow I/O belongs here.</p>
  *
  * <pre>{@code
- * @ArtPostHandler                                     // JvmCall.hide()
+ * @ArtPostCallHandler                                     // JvmCall.hide()
  * public void hide() {
  *     moveTaskToBack(true);
  * }
  *
- * @ArtPostHandler(callbacks = {"result(String[])", "canceled()"})   // answers later, by request id
- * public void showFileChooser(long request, ...) {
+ * @ArtPostCallHandler(callbacks = {"result(String[])", "canceled()"})   // answers later, by request id
+ * public void showFileChooser(..., ShowFileChooserCallback callback) {
  * }
  * }</pre>
  *
@@ -26,7 +26,7 @@ import java.lang.annotation.*;
 @Documented
 @Retention(RetentionPolicy.CLASS)
 @Target(ElementType.METHOD)
-public @interface ArtPostHandler {
+public @interface ArtPostCallHandler {
     /**
      * Outcomes of an asynchronous call, each {@code name(type)}, answered through the generated
      * {@code ArtCall.<name>(request, ...)}: {@code "result(String[])"}, {@code "error(String)"}, {@code "canceled()"}.

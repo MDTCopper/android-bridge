@@ -1,15 +1,18 @@
 #include "bus/dispatch.h"
 
+#include "bus/codec.h"
 #include "bus/internal/codec.h"
 #include "bus/internal/copy.h"
-#include "jni/env.h"
 #include "bus/internal/handlers.h"
 #include "bus/internal/mailbox.h"
 #include "bus/internal/type_codes.h"
-#include "bus/internal/waiters.h"
+#include "jni/env.h"
 #include "util/log.h"
 
-#include <cstring>
+#include <atomic>
+#include <chrono>
+#include <sys/syscall.h>
+#include <unistd.h>
 #include <utility>
 
 // Performing a call: the pump that drains one side's whole mailbox, and the two ways a row can run - posted, on the
@@ -18,13 +21,31 @@
 namespace copper::bridge::bus::Dispatch {
     namespace Bus = gen::Bus;
 
-        namespace Log = util::Log;
+    namespace Log = util::Log;
 
     namespace {
+
+        std::atomic<long> jvmMainTid{0};
+
+        long CurrentTid() {
+            return static_cast<long>(syscall(SYS_gettid));
+        }
 
         /** Makes the call and hands back the raw result; a null target means a static method, as for answers. */
         jvalue CallTarget(JNIEnv* env, char return_code, jobject target, jclass clazz, jmethodID method,
                           const jvalue* args, int count);
+
+        void SendAutoResult(JNIEnv* env, const Bus::CallEntry& entry, int64_t requestId,
+                            bool hasValue, const jvalue& raw) {
+            if (requestId == 0 || entry.result_kind == Bus::Kind::None)
+                return;
+
+            Message reply{entry.result_kind};
+            reply.requestId = requestId;
+            if (hasValue && entry.return_code != 'V')
+                Codec::PutPayload(env, reply, &raw, 1);
+            Mailbox::Enqueue(jni::Env::Other(entry.target), std::move(reply));
+        }
 
         void InvokePosted(JNIEnv* env, const Bus::CallEntry& entry, jobject target, const Message& message) {
             jmethodID method = Handlers::MethodOf(entry.target, entry.kind);
@@ -34,81 +55,65 @@ namespace copper::bridge::bus::Dispatch {
 
             if (method == nullptr || (entry.is_static && owner == nullptr)) {
                 Log::InfoF("BUS", "no handler bound for kind %s", Bus::NameOf(entry.kind));
-                if (entry.return_code != 'V')
-                    Waiters::Complete(message.requestId, jvalue{}, false, nullptr);
+                if (entry.channel == Bus::Channel::Post)
+                    SendAutoResult(env, entry, message.requestId, false, jvalue{});
                 return;
             }
 
             jvalue converted[Bus::MAX_PARAMS];
             int count = 0;
-            if (entry.leading_request)
+            if (entry.channel == Bus::Channel::Answer) {
                 converted[count++].j = message.requestId;
-            if (entry.channel == Bus::Channel::Answer)
                 converted[count++].i = static_cast<jint>(entry.kind);
+            }
 
-            const bool async = entry.return_code == 'V';
             jobject objects[Bus::MAX_BOXED] = {};
-            if (async)
-                Codec::DecodeBoxed(env, message, objects);
+            Codec::DecodeBoxed(env, message, objects);
 
             int args = 0;
-            int refs = 0;
             int boxed = 0;
             for (int i = 0; entry.param_codes[i] != '\0'; i++) {
                 const char code = entry.param_codes[i];
-                if (!TypeCodes::IsObject(code)) {
+                if (!TypeCodes::IsObject(code))
                     converted[count++] = Codec::ReadScalar(message.args, args, code);
-                } else if (async) {
+                else
                     converted[count++].l = objects[boxed++];
-                } else {
-                    converted[count++].l = message.refs[refs++];
-                }
+            }
+
+            jobject callbackObj = nullptr;
+            if (entry.callback_class != nullptr) {
+                callbackObj = Handlers::NewCallback(env, entry.target, entry, message.requestId);
+                converted[count++].l = callbackObj;
             }
 
             const jvalue raw = CallTarget(env, entry.return_code, entry.is_static ? nullptr : target, owner,
                                           method, converted, count);
 
-            if (entry.return_code == 'V') {
-                if (entry.channel != Bus::Channel::Answer && env->ExceptionCheck()) {
-                    if (entry.target == jni::Side::Art) {
-                        // An Android handler that throws must not take the game down.
-                        Log::InfoF("BUS", "handler %s threw", entry.method_name);
-                        env->ExceptionClear();
-                    }
-                }
-                return;
+            for (int i = 0; i < boxed; i++) {
+                if (objects[i] != nullptr)
+                    env->DeleteLocalRef(objects[i]);
             }
+            if (callbackObj != nullptr)
+                env->DeleteLocalRef(callbackObj);
 
-            // A synchronous row: the caller is blocked on this request id, so it is completed here.
+            bool threw = false;
             if (env->ExceptionCheck()) {
-                Log::InfoF("BUS", "handler %s threw", entry.method_name);
-                env->ExceptionClear();
-                Waiters::Complete(message.requestId, jvalue{}, false, nullptr);
-                return;
+                threw = true;
+                if (entry.channel != Bus::Channel::Answer && entry.target == jni::Side::Art) {
+                    // An Android handler that throws must not take the game down.
+                    Log::InfoF("BUS", "handler %s threw", entry.method_name);
+                    env->ExceptionClear();
+                } else if (entry.return_code != 'V') {
+                    Log::InfoF("BUS", "handler %s threw", entry.method_name);
+                    env->ExceptionClear();
+                }
             }
 
-            if (!TypeCodes::IsObject(entry.return_code)) {
-                Waiters::Complete(message.requestId, raw, false, nullptr);
-                return;
-            }
+            if (entry.channel == Bus::Channel::Post)
+                SendAutoResult(env, entry, message.requestId, !threw, raw);
 
-            // An object answer is rebuilt in the VM of the waiting caller and handed over as a global reference.
-            jni::Side callerSide = jni::Env::Other(entry.target);
-            jni::Env callerEnv(callerSide);
-            JNIEnv* caller = callerEnv.Get();
-            if (caller == nullptr || raw.l == nullptr) {
-                Waiters::Complete(message.requestId, jvalue{}, false, nullptr);
-                return;
-            }
-
-            jvalue copy = Copy::CopyValue(env, caller, entry.return_code, raw);
-            jvalue handed{};
-            handed.l = copy.l == nullptr ? nullptr : caller->NewGlobalRef(copy.l);
-            if (copy.l != nullptr)
-                caller->DeleteLocalRef(copy.l);
-            if (handed.l == nullptr)
-                caller->ExceptionClear();
-            Waiters::Complete(message.requestId, handed, handed.l != nullptr, caller);
+            if (!threw && TypeCodes::IsObject(entry.return_code) && raw.l != nullptr)
+                env->DeleteLocalRef(raw.l);
         }
 
         jvalue CallTarget(JNIEnv* env, char return_code, jobject target, jclass clazz, jmethodID method,
@@ -149,18 +154,14 @@ namespace copper::bridge::bus::Dispatch {
                     result.j = target != nullptr ? env->CallLongMethodA(target, method, args)
                                                  : env->CallStaticLongMethodA(clazz, method, args);
                     break;
-                case 'F': {
-                    const jfloat value = target != nullptr ? env->CallFloatMethodA(target, method, args)
-                                                           : env->CallStaticFloatMethodA(clazz, method, args);
-                    memcpy(&result.i, &value, sizeof(result.i));
+                case 'F':
+                    result.f = target != nullptr ? env->CallFloatMethodA(target, method, args)
+                                                 : env->CallStaticFloatMethodA(clazz, method, args);
                     break;
-                }
-                case 'D': {
-                    const jdouble value = target != nullptr ? env->CallDoubleMethodA(target, method, args)
-                                                            : env->CallStaticDoubleMethodA(clazz, method, args);
-                    memcpy(&result.j, &value, sizeof(result.j));
+                case 'D':
+                    result.d = target != nullptr ? env->CallDoubleMethodA(target, method, args)
+                                                 : env->CallStaticDoubleMethodA(clazz, method, args);
                     break;
-                }
                 default:
                     result.l = target != nullptr ? env->CallObjectMethodA(target, method, args)
                                                  : env->CallStaticObjectMethodA(clazz, method, args);
@@ -181,7 +182,7 @@ namespace copper::bridge::bus::Dispatch {
                 const Bus::CallEntry* entry = Bus::FindCall(kind);
                 if (entry == nullptr) {
                     Log::InfoF("BUS", "unexpected kind on the %s queue: %s", side == jni::Side::Art ? "ART" : "JVM",
-                         Bus::NameOf(kind));
+                               Bus::NameOf(kind));
                     message.Dispose();
                     continue;
                 }
@@ -189,8 +190,8 @@ namespace copper::bridge::bus::Dispatch {
                 jobject target = entry->is_static ? nullptr : Handlers::BoundInstance(side, kind);
                 if (!entry->is_static && target == nullptr) {
                     Log::InfoF("BUS", "no handler bound for kind %s", Bus::NameOf(kind));
-                    if (entry->return_code != 'V')
-                        Waiters::Complete(message.requestId, jvalue{}, false, nullptr);
+                    if (entry->channel == Bus::Channel::Post)
+                        SendAutoResult(env, *entry, message.requestId, false, jvalue{});
                     message.Dispose();
                     continue;
                 }
@@ -250,12 +251,28 @@ namespace copper::bridge::bus::Dispatch {
     }
 
     void Pump(JNIEnv* env, jclass) {
-        // The game loop's entry point: it performs what was addressed to this side, on the thread that owns the ART state.
+        jvmMainTid.store(CurrentTid(), std::memory_order_relaxed);
         PumpSide(jni::Side::Jvm, env);
     }
 
     void Drain(JNIEnv* env, jclass) {
         PumpSide(jni::Side::Art, env);
+    }
+
+    jboolean IsJvmMainThread(JNIEnv*, jclass) {
+        return CurrentTid() == jvmMainTid.load(std::memory_order_relaxed) ? JNI_TRUE : JNI_FALSE;
+    }
+
+    void WaitArtMessage(JNIEnv*, jclass, jint millis) {
+        Mailbox::WaitForMessage(jni::Side::Art, std::chrono::milliseconds(millis > 0 ? millis : 1));
+    }
+
+    void WaitJvmMessage(JNIEnv*, jclass, jint millis) {
+        Mailbox::WaitForMessage(jni::Side::Jvm, std::chrono::milliseconds(millis > 0 ? millis : 1));
+    }
+
+    void RecordJvmMainThread() {
+        jvmMainTid.store(CurrentTid(), std::memory_order_relaxed);
     }
 
 } // namespace copper::bridge::bus::Dispatch

@@ -20,7 +20,7 @@ final class CppInternal {
             stubs.add(Template.of("""
                     {{result}} {{entry}}(JNIEnv*{{params}});
                     """)
-                    .with("result", row.result.jni)
+                    .with("result", row.nativeReturnJni())
                     .with("entry", row.entry())
                     .with("params", row.jniSignature()));
         }
@@ -35,12 +35,8 @@ final class CppInternal {
 
                 namespace copper::bridge::gen::Bus {
 
-                /** The request an answer row belongs to, or Kind::None. */
-                Kind RequestOf(Kind kind);
                 /** The side that owns this row's handler, so a caller knows whose queue and env to use. */
                 jni::Side TargetOf(Kind kind);
-                /** Whether this kind's first parameter is the request id. */
-                bool TakesRequest(Kind kind);
 
                 // The stubs themselves, one per (parameters, return) signature. Each side's bus class registers
                 // the ones it declares, together with the bus's own hand-written entries.

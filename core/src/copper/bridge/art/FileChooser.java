@@ -12,25 +12,40 @@ import java.io.*;
 import java.util.*;
 
 /**
- * The system file picker, and the staging that turns its answers into something the game can read: the request id is
- * packed into the request code, so two pickers cannot overwrite each other's answer.
+ * The system file picker, and the staging that turns its answers into something the game can read: each in-flight
+ * picker gets its own activity request code mapped to its {@link ShowFileChooserCallback}.
  */
 public class FileChooser {
-    /** Marks a request code as one this activity started: the low bits hold the id, one bit says open or save. */
+    /** Marks an activity request code as one this picker started. */
     private static final int PICKER_RESULT = 1 << 29;
-    private static final int PICKER_SAVE = 1 << 30;
-    /** The bits the id may use: everything below the marker, so an id can never look like one. */
     private static final int PICKER_MASK = PICKER_RESULT - 1;
 
+    private static final class Pending {
+        final ShowFileChooserCallback callback;
+        final boolean open;
+
+        Pending(ShowFileChooserCallback callback, boolean open) {
+            this.callback = callback;
+            this.open = open;
+        }
+    }
+
     private final Activity activity;
+    private final Map<Integer, Pending> pending = new HashMap<>();
+    private int nextCode = 1;
 
     public FileChooser(Activity activity) {
         this.activity = activity;
     }
 
-    @ArtPostHandler(callbacks = {"result(String[])", "error(String)", "canceled()"})
-    public void showFileChooser(long request, boolean open, boolean multiple, String title,
-                                String fileName, String[] extensions) {
+    @ArtPostCallHandler(callbacks = {"result(String[])", "error(String)", "canceled()"})
+    public void showFileChooser(boolean open, boolean multiple, String title,
+                                String fileName, String[] extensions,
+                                ShowFileChooserCallback callback) {
+        int code = PICKER_RESULT | (nextCode++ & PICKER_MASK);
+        if (nextCode > PICKER_MASK)
+            nextCode = 1;
+
         try {
             String extension = extensions != null && extensions.length > 0 ? extensions[0] : "";
             Intent intent = new Intent(open ? Intent.ACTION_OPEN_DOCUMENT : Intent.ACTION_CREATE_DOCUMENT);
@@ -42,10 +57,12 @@ public class FileChooser {
             if (multiple)
                 intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
 
-            activity.startActivityForResult(intent, pickerCode(request, open));
+            pending.put(code, new Pending(callback, open));
+            activity.startActivityForResult(intent, code);
         } catch (Throwable e) {
+            pending.remove(code);
             Log.warn("cannot open the file picker: " + e);
-            ArtCall.showFileChooserError(request, "cannot open the file picker: " + e);
+            callback.error("cannot open the file picker: " + e);
         }
     }
 
@@ -53,13 +70,12 @@ public class FileChooser {
         if ((requestCode & PICKER_RESULT) == 0)
             return;
 
-        long request = requestCode & PICKER_MASK;
-        boolean open = (requestCode & PICKER_SAVE) == 0;
-        if (request == 0)
+        Pending entry = pending.remove(requestCode);
+        if (entry == null)
             return;
 
         if (resultCode != Activity.RESULT_OK || data == null) {
-            ArtCall.showFileChooserCanceled(request);
+            entry.callback.canceled();
             return;
         }
 
@@ -74,11 +90,11 @@ public class FileChooser {
 
             List<String> paths = new ArrayList<>();
             for (Uri uri : picked)
-                paths.add(stage(uri, open));
-            ArtCall.showFileChooserResult(request, paths.toArray(new String[0]));
+                paths.add(stage(uri, entry.open));
+            entry.callback.result(paths.toArray(new String[0]));
         } catch (Throwable e) {
             Log.warn("cannot use the picked file: " + e);
-            ArtCall.showFileChooserError(request, "cannot use the chosen file: " + e);
+            entry.callback.error("cannot use the chosen file: " + e);
         }
     }
 
@@ -88,10 +104,6 @@ public class FileChooser {
             return;
         for (File file : leftovers)
             file.delete();
-    }
-
-    private static int pickerCode(long request, boolean open) {
-        return PICKER_RESULT | (open ? 0 : PICKER_SAVE) | (int) (request & PICKER_MASK);
     }
 
     /** Turns a document the picker returned into something the game can use. An open request becomes a real file: a

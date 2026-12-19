@@ -25,22 +25,17 @@ import javax.lang.model.util.ElementFilter;
 import javax.lang.model.util.Elements;
 
 /**
- * Reads the bridge's call declarations and writes both sides of the bus: the Java entry points and the native
- * tables and stubs. Declarations in core are the only source, so no table is maintained by hand, and all six
- * handler annotations are known even though only three are written today. A declaration that cannot be honoured
- * is a compile error here.
+ * Reads the bridge's call declarations and writes both sides of the bus: the Java entry points, awaitable call
+ * holders, responder callback classes, and native tables and stubs.
  */
-@SupportedAnnotationTypes({BusProcessor.ART_POST, BusProcessor.ART_DIRECT, BusProcessor.ART_EVENT,
-        BusProcessor.JVM_POST, BusProcessor.JVM_DIRECT, BusProcessor.JVM_EVENT})
+@SupportedAnnotationTypes({BusProcessor.ART_POST, BusProcessor.ART_DIRECT,
+        BusProcessor.JVM_POST, BusProcessor.JVM_DIRECT})
 @SupportedOptions({Output.OUTPUT_OPTION})
 public final class BusProcessor extends AbstractProcessor {
-    static final String ART_POST = Packages.ANNOTATIONS + ".ArtPostHandler";
-    static final String ART_DIRECT = Packages.ANNOTATIONS + ".ArtDirectHandler";
-    static final String ART_EVENT = Packages.ANNOTATIONS + ".ArtEventHandler";
-    static final String JVM_POST = Packages.ANNOTATIONS + ".JvmPostHandler";
-    static final String JVM_DIRECT = Packages.ANNOTATIONS + ".JvmDirectHandler";
-    static final String JVM_EVENT = Packages.ANNOTATIONS + ".JvmEventHandler";
-    static final String ACCEPT_OBJECT_ANSWER = Packages.ANNOTATIONS + ".AcceptObjectAnswer";
+    static final String ART_POST = Packages.ANNOTATIONS + ".ArtPostCallHandler";
+    static final String ART_DIRECT = Packages.ANNOTATIONS + ".ArtDirectCallHandler";
+    static final String JVM_POST = Packages.ANNOTATIONS + ".JvmPostCallHandler";
+    static final String JVM_DIRECT = Packages.ANNOTATIONS + ".JvmDirectCallHandler";
 
     /** The largest object-parameter count a boxed payload may have: its header counts in a byte. */
     private static final int MAX_BOXED = 255;
@@ -56,13 +51,12 @@ public final class BusProcessor extends AbstractProcessor {
             this.channel = channel;
         }
     }
+
     private static final List<Handler> HANDLERS = List.of(
             new Handler(ART_POST, Side.ART, Channel.POST),
             new Handler(ART_DIRECT, Side.ART, Channel.DIRECT),
-            new Handler(ART_EVENT, Side.ART, Channel.EVENT),
             new Handler(JVM_POST, Side.JVM, Channel.POST),
-            new Handler(JVM_DIRECT, Side.JVM, Channel.DIRECT),
-            new Handler(JVM_EVENT, Side.JVM, Channel.EVENT));
+            new Handler(JVM_DIRECT, Side.JVM, Channel.DIRECT));
 
     private final List<Row> rows = new ArrayList<>();
     private final Set<String> holderNames = new LinkedHashSet<>();
@@ -70,7 +64,6 @@ public final class BusProcessor extends AbstractProcessor {
 
     private int maxArgs;
     private int maxParams;
-    private int maxRefs;
     private int maxBoxed;
 
     List<Row> rows() {
@@ -83,10 +76,6 @@ public final class BusProcessor extends AbstractProcessor {
 
     int maxParams() {
         return maxParams;
-    }
-
-    int maxRefs() {
-        return maxRefs;
     }
 
     int maxBoxed() {
@@ -140,9 +129,9 @@ public final class BusProcessor extends AbstractProcessor {
 
     private void collect(Handler handler, ExecutableElement method) {
         TypeElement owner = owner(method);
-        if (handler.channel == Channel.EVENT) {
+        if (handler.channel == Channel.POST) {
             if (owner.getKind() != ElementKind.CLASS && owner.getKind() != ElementKind.INTERFACE) {
-                error(method, "an event handler must be a method of a class or an interface");
+                error(method, "a post handler must be a method of a class or an interface");
                 return;
             }
         } else if (owner.getKind() != ElementKind.CLASS) {
@@ -160,9 +149,6 @@ public final class BusProcessor extends AbstractProcessor {
         row.owner = owner.getQualifiedName().toString();
         row.method = row.name;
         row.isStatic = method.getModifiers().contains(Modifier.STATIC);
-        row.acceptObjectAnswer = hasAnnotation(method, ACCEPT_OBJECT_ANSWER);
-        if (!fill(row, method))
-            return;
 
         if (handler.channel == Channel.DIRECT) {
             if (row.isStatic) {
@@ -170,16 +156,8 @@ public final class BusProcessor extends AbstractProcessor {
                         + " carries no static flag");
                 return;
             }
-            rows.add(row);
-            return;
-        }
-
-        if (handler.channel == Channel.EVENT) {
-            if (!row.result.isVoid) {
-                error(method, "an event cannot answer: '" + row.name + "' returns a value, and nothing travels"
-                        + " back on this channel");
+            if (!fill(row, method, false))
                 return;
-            }
             rows.add(row);
             return;
         }
@@ -189,44 +167,43 @@ public final class BusProcessor extends AbstractProcessor {
 
     private void collectPost(Handler handler, ExecutableElement method, Row row) {
         List<String> outcomes = callbackStrings(method, handler.annotation);
-        if (outcomes.isEmpty()) {
-            rows.add(row);
+        boolean hasManualCallbacks = !outcomes.isEmpty();
+
+        if (!fill(row, method, hasManualCallbacks))
+            return;
+
+        if (hasManualCallbacks) {
             if (!row.result.isVoid) {
-                // A posted call that returns a value: the caller waits, so it has no outcomes.
-                row.waits = true;
-                if (row.result.object && !row.acceptObjectAnswer)
-                    warn(method, "the answer of '" + row.name + "' is built in the caller's VM and handed over"
-                            + " as a global reference, which is the most expensive crossing there is;"
-                            + " annotate it with @AcceptObjectAnswer if that is intended");
+                error(method, "'" + row.name + "' declares callbacks and returns a value; a non-void post handler"
+                        + " cannot declare callbacks");
+                return;
             }
+            for (String outcome : outcomes) {
+                Callback callback = parseCallback(method, row, outcome);
+                if (callback != null)
+                    row.callbacks.add(callback);
+            }
+            if (row.callbacks.isEmpty())
+                return;
+
+            rows.add(row);
+            addAnswerRows(handler, row);
             return;
         }
 
-        if (!row.result.isVoid) {
-            error(method, "'" + row.name + "' declares outcomes and returns a value; an answer comes back"
-                    + " either as a return value or as an outcome, not both");
-            return;
-        }
-        if (row.params.isEmpty() || !"long".equals(row.params.get(0).java)
-                || !"request".equals(row.paramNames.get(0))) {
-            error(method, "the first parameter of '" + row.name + "' must be 'long request': it is the id this"
-                    + " call answers with");
-            return;
-        }
-        row.leadingRequest = true;
-
-        for (String outcome : outcomes) {
-            Callback callback = parseCallback(method, row, outcome);
-            if (callback != null)
-                row.callbacks.add(callback);
-        }
-        if (row.callbacks.isEmpty())
-            return;
+        // No explicit callbacks: auto-generate a single 'result' outcome carrying the return value (or void).
+        Callback resultCallback = new Callback();
+        resultCallback.name = "result";
+        resultCallback.payload = row.result.isVoid ? null : row.result;
+        resultCallback.request = row;
+        row.callbacks.add(resultCallback);
 
         rows.add(row);
+        addAnswerRows(handler, row);
+        row.resultAnswer = resultCallback.answer;
+    }
 
-        // An answer is delivered on the side that made the request, while the method that sends it
-        // is called on the side that answered; only the request id ties the two together.
+    private void addAnswerRows(Handler handler, Row row) {
         Side answerSide = handler.owner.caller();
         for (Callback callback : row.callbacks) {
             Row answer = new Row();
@@ -237,10 +214,7 @@ public final class BusProcessor extends AbstractProcessor {
             answer.owner = Packages.GENERATED + "." + callClass(answerSide);
             answer.method = "deliver";
             answer.isStatic = true;
-            answer.leadingRequest = true;
             answer.descriptor = "(JI" + (callback.payload == null ? "" : callback.payload.descriptor) + ")V";
-            answer.params.add(longType());
-            answer.paramNames.add("request");
             if (callback.payload != null) {
                 answer.params.add(callback.payload);
                 answer.paramNames.add("value");
@@ -251,8 +225,31 @@ public final class BusProcessor extends AbstractProcessor {
         }
     }
 
-    private boolean fill(Row row, ExecutableElement method) {
-        for (VariableElement parameter : method.getParameters()) {
+    private boolean fill(Row row, ExecutableElement method, boolean trailingCallback) {
+        List<? extends VariableElement> parameters = method.getParameters();
+        int wireCount = parameters.size();
+
+        if (trailingCallback) {
+            String expectedSimple = Names.callback(row.name);
+            String expectedFqn = Packages.GENERATED + "." + expectedSimple;
+            if (parameters.isEmpty()) {
+                error(method, "the last parameter of '" + row.name + "' must be '" + expectedSimple + "'");
+                return false;
+            }
+            VariableElement last = parameters.get(parameters.size() - 1);
+            String actual = last.asType().toString();
+            String actualSimple = Names.simpleName(actual);
+            if (!expectedSimple.equals(actualSimple) && !expectedFqn.equals(actual)) {
+                error(last, "the last parameter of '" + row.name + "' must be '" + expectedSimple
+                        + "', found '" + actual + "'");
+                return false;
+            }
+            row.callbackClass = expectedFqn;
+            wireCount = parameters.size() - 1;
+        }
+
+        for (int i = 0; i < wireCount; i++) {
+            VariableElement parameter = parameters.get(i);
             TypeRef type = Vocabulary.of(parameter.asType());
             if (type == null) {
                 error(parameter, "the type of '" + parameter.getSimpleName() + "' is outside the bridge's"
@@ -270,7 +267,7 @@ public final class BusProcessor extends AbstractProcessor {
             return false;
         }
         row.result = result;
-        row.descriptor = descriptor(row.params, result);
+        row.descriptor = descriptor(row.params, row.callbackClass, result);
         return true;
     }
 
@@ -298,14 +295,9 @@ public final class BusProcessor extends AbstractProcessor {
         callback.request = handler;
         if (!type.isEmpty()) {
             callback.payload = Vocabulary.parse(type);
-            if (callback.payload == null) {
+            if (callback.payload == null || callback.payload.isVoid) {
                 error(method, "the type '" + type + "' of the outcome '" + outcome + "' is outside the bridge's"
                         + " vocabulary; allowed are: " + Vocabulary.names());
-                return null;
-            }
-            if (!"L".equals(callback.payload.code) && !"l".equals(callback.payload.code)) {
-                error(method, "the outcome '" + outcome + "' must carry a String or a String[]: an answer is"
-                        + " delivered as text or as a list of them");
                 return null;
             }
         }
@@ -331,8 +323,6 @@ public final class BusProcessor extends AbstractProcessor {
         if (rows.isEmpty())
             return;
 
-        // A pumped row travels under its name, so the name is its identity; a direct row never leaves
-        // this process, so overloads may share a name as long as the signatures differ.
         Set<String> names = new LinkedHashSet<>();
         Set<String> signatures = new LinkedHashSet<>();
         for (Row row : rows) {
@@ -341,7 +331,7 @@ public final class BusProcessor extends AbstractProcessor {
             if (row.channel.pumped() && !names.add(row.name))
                 error(null, "the bus name '" + row.name + "' is declared more than once; a name is the wire"
                         + " identity of a row, so it has to be unique");
-            if (!row.callbacks.isEmpty() && !holderNames.add(Names.holder(row.name)))
+            if (row.channel == Channel.POST && !holderNames.add(Names.holder(row.name)))
                 error(null, "two requests both want the holder class " + Names.holder(row.name));
         }
 
@@ -357,20 +347,29 @@ public final class BusProcessor extends AbstractProcessor {
             if (!row.channel.pumped())
                 continue;
             int slots = 0;
-            int refs = 0;
-            for (TypeRef param : row.payload()) {
+            int boxed = 0;
+            for (TypeRef param : row.params) {
                 if (param.object)
-                    refs++;
+                    boxed++;
                 else
                     slots += param.isLong() || "D".equals(param.code) ? 2 : 1;
             }
+            int invokeParams = row.params.size();
+            if (row.channel == Channel.ANSWER)
+                invokeParams += 2; // leading (long request, int kind)
+            else if (row.hasManualCallbacks())
+                invokeParams += 1; // trailing callback object
+
             maxArgs = Math.max(maxArgs, slots);
-            maxParams = Math.max(maxParams, row.params.size());
-            if (row.waits)
-                maxRefs = Math.max(maxRefs, refs);
-            else
-                maxBoxed = Math.max(maxBoxed, refs);
+            maxParams = Math.max(maxParams, invokeParams);
+            maxBoxed = Math.max(maxBoxed, boxed);
         }
+        if (maxArgs == 0)
+            maxArgs = 1;
+        if (maxParams == 0)
+            maxParams = 1;
+        if (maxBoxed == 0)
+            maxBoxed = 1;
         if (maxBoxed > MAX_BOXED)
             error(null, "an asynchronous row carries " + maxBoxed + " object parameters; a boxed payload"
                     + " counts them in one byte, so at most " + MAX_BOXED + " are allowed");
@@ -417,14 +416,6 @@ public final class BusProcessor extends AbstractProcessor {
 
     private TypeElement annotation(String name) {
         return processingEnv.getElementUtils().getTypeElement(name);
-    }
-
-    private static boolean hasAnnotation(Element element, String name) {
-        for (AnnotationMirror mirror : element.getAnnotationMirrors()) {
-            if (mirror.getAnnotationType().toString().equals(name))
-                return true;
-        }
-        return false;
     }
 
     private List<ExecutableElement> methods(Set<? extends Element> elements) {
@@ -500,18 +491,16 @@ public final class BusProcessor extends AbstractProcessor {
         }
     }
 
-    private static TypeRef longType() {
-        return Vocabulary.parse("long");
-    }
-
     private static TypeRef voidType() {
         return Vocabulary.parse("void");
     }
 
-    static String descriptor(List<TypeRef> params, TypeRef result) {
+    static String descriptor(List<TypeRef> params, String callbackClass, TypeRef result) {
         StringBuilder text = new StringBuilder("(");
         for (TypeRef param : params)
             text.append(param.descriptor);
+        if (callbackClass != null)
+            text.append('L').append(callbackClass.replace('.', '/')).append(';');
         return text.append(')').append(result.descriptor).toString();
     }
 

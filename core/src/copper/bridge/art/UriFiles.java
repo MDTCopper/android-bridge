@@ -23,7 +23,7 @@ public class UriFiles {
      * Reads a whole document into memory, for the JVM side, which cannot open one itself. A document too large
      * for that goes through {@link #copyToUri} instead.
      */
-    @ArtDirectHandler
+    @ArtDirectCallHandler
     public byte[] readUri(String uri) throws IOException {
         try (InputStream in = context.getContentResolver().openInputStream(android.net.Uri.parse(uri))) {
             if (in == null)
@@ -32,7 +32,7 @@ public class UriFiles {
         }
     }
 
-    @ArtDirectHandler
+    @ArtDirectCallHandler
     public boolean writeUri(String uri, byte[] data) {
         try (OutputStream out = context.getContentResolver()
                 .openOutputStream(android.net.Uri.parse(uri), "rwt")) {
@@ -47,7 +47,7 @@ public class UriFiles {
     }
 
     /** Streams a file into a document, for one too large to pass through memory. */
-    @ArtDirectHandler
+    @ArtDirectCallHandler
     public boolean copyToUri(String uri, String path) {
         try (InputStream in = new FileInputStream(path);
              OutputStream out = context.getContentResolver()

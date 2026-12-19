@@ -9,40 +9,40 @@ import copper.bridge.annotation.*;
  * event leaves it empty.</p>
  */
 public interface Events {
-    @JvmEventHandler
+    @JvmPostCallHandler
     default void onSurfaceCreated(int width, int height, long window) {
     }
 
-    @JvmEventHandler
+    @JvmPostCallHandler
     default void onSurfaceChanged(int width, int height) {
     }
 
-    @JvmEventHandler
+    @JvmPostCallHandler
     default void onSafeInsetsChanged(int top, int bottom, int left, int right) {
     }
 
-    @JvmEventHandler
+    @JvmPostCallHandler
     default void onSurfaceDestroyed() {
     }
 
-    @JvmEventHandler
+    @JvmPostCallHandler
     default void onPause() {
     }
 
-    @JvmEventHandler
+    @JvmPostCallHandler
     default void onResume() {
     }
 
-    @JvmEventHandler
+    @JvmPostCallHandler
     default void onDestroy() {
     }
 
-    @JvmEventHandler
+    @JvmPostCallHandler
     default void onBackPressed() {
     }
 
     /** A music handle reached the end of its track; the audio path turns that into its listener's call. */
-    @JvmEventHandler
+    @JvmPostCallHandler
     default void onMusicComplete(int music) {
     }
 }

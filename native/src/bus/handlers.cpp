@@ -1,6 +1,7 @@
 #include "bus/handlers.h"
 #include "bus/internal/handlers.h"
 
+#include "bus/dispatch.h"
 #include "jni/env.h"
 #include "util/jni.h"
 #include "util/log.h"
@@ -19,11 +20,13 @@ namespace copper::bridge::bus::Handlers {
 
     namespace {
 
-        // What one side has bound: per kind, the instance and its method id, and for a static row the declaring class.
+        // What one side has bound: per kind, the instance and its method id, static owner class, and callback ctor.
         struct Handlers {
             jobject instances[Bus::KIND_COUNT] = {};
             jmethodID methods[Bus::KIND_COUNT] = {};
             jclass staticOwners[Bus::KIND_COUNT] = {};
+            jclass callbackClasses[Bus::KIND_COUNT] = {};
+            jmethodID callbackCtors[Bus::KIND_COUNT] = {};
             std::vector<std::string> owners;
         };
 
@@ -211,6 +214,40 @@ namespace copper::bridge::bus::Handlers {
         return current.staticOwners[id];
     }
 
+    jobject NewCallback(JNIEnv* env, jni::Side side, const Bus::CallEntry& entry, int64_t requestId) {
+        if (entry.callback_class == nullptr)
+            return nullptr;
+        const int id = static_cast<int>(entry.kind);
+        if (id < 0 || id >= Bus::KIND_COUNT)
+            return nullptr;
+
+        Handlers& current = HandlersOf(side);
+        if (current.callbackClasses[id] == nullptr) {
+            jclass found = env->FindClass(entry.callback_class);
+            if (found == nullptr) {
+                env->ExceptionClear();
+                Log::InfoF("BUS", "cannot resolve callback class %s", entry.callback_class);
+                return nullptr;
+            }
+            jmethodID ctor = env->GetMethodID(found, "<init>", "(J)V");
+            if (ctor == nullptr) {
+                env->ExceptionClear();
+                env->DeleteLocalRef(found);
+                Log::InfoF("BUS", "callback class %s has no <init>(J)V", entry.callback_class);
+                return nullptr;
+            }
+            current.callbackClasses[id] = static_cast<jclass>(env->NewGlobalRef(found));
+            current.callbackCtors[id] = ctor;
+            env->DeleteLocalRef(found);
+        }
+
+        jobject callback = env->NewObject(current.callbackClasses[id], current.callbackCtors[id],
+                                          static_cast<jlong>(requestId));
+        if (callback == nullptr)
+            env->ExceptionClear();
+        return callback;
+    }
+
     jmethodID MethodOf(jni::Side side, Bus::Kind kind) {
         const int id = static_cast<int>(kind);
         if (id < 0 || id >= Bus::KIND_COUNT)
@@ -247,6 +284,7 @@ namespace copper::bridge::bus::Handlers {
     }
 
     void BindJvm(JNIEnv* env, jclass, jobject handlers) {
+        Dispatch::RecordJvmMainThread();
         BindSide(jni::Side::Jvm, env, handlers);
     }
 

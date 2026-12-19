@@ -10,25 +10,19 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Writes one side's bus class: the binding, the pump, and the native entry points the calls go through.
- * Binding only hands the instance to native and touches nothing the batch subsystem owns, so the two binds
- * stay separate calls and the caller names the half it hands over.
+ * Writes one side's bus class: the binding, the pump, main-thread/wait helpers, and the native entry points.
  */
 final class JavaBus {
     private JavaBus() {
     }
 
     static String of(BusProcessor processor, Side side) {
-        List<Row> rows = JavaGen.rowsFor(processor, side);
+        List<Row> rows = JavaGen.nativeRowsFor(processor, side);
         String name = side == Side.JVM ? "JvmBus" : "ArtBus";
 
-        // Named one by one from the declarations: a handler may sit in any package, and the generator
-        // read the annotation there, so it knows where.
         List<Template> imports = new ArrayList<>();
         for (String owner : owners(rows))
             imports.add(JavaGen.importLine(owner));
-        // Both markers are written here: every native names the entry that performs it, and the ART side
-        // also marks the one method native calls back.
         imports.add(JavaGen.importLine(Packages.ANNOTATIONS + ".Native"));
         if (side == Side.ART)
             imports.add(JavaGen.importLine(Packages.ANNOTATIONS + ".UsedByNative"));
@@ -36,13 +30,14 @@ final class JavaBus {
         List<Template> entries = new ArrayList<>();
         for (Map.Entry<String, Row> shape : Row.shapes(rows).entrySet()) {
             Row row = shape.getValue();
+            String params = row.nativeParams();
             entries.add(Template.of("""
                     @Native("gen::Bus::{{entry}}")
                     static native {{result}} {{entry}}(int kind{{params}});
                     """)
                     .with("entry", shape.getKey())
-                    .with("result", row.result.java)
-                    .with("params", row.params.isEmpty() ? "" : ", " + row.nativeParams()));
+                    .with("result", row.nativeReturnJava())
+                    .with("params", params.isEmpty() ? "" : ", " + params));
         }
 
         return Template.of("""
@@ -65,7 +60,7 @@ final class JavaBus {
                     {{pump}}
 
                     // One entry per signature: the same signature is served once no matter how many
-                    // messages use it. Package private, and reached only by the call class beside them.
+                    // messages use it. Package private, and reached only by the call and callback classes beside them.
 
                     {{entries}}
 
@@ -86,18 +81,41 @@ final class JavaBus {
     private static Template pump(Side side) {
         if (side == Side.JVM)
             return Template.of("""
-                    /** Native: performs every queued event and answer on this thread. Call it once per
-                     *  frame. */
+                    /** Native: performs every queued post and answer on this thread. Call it once per frame. */
                     @Native("bus::Dispatch::Pump")
                     public static native void pump();
+
+                    /** Native: whether the calling thread is the JVM pumping thread. */
+                    @Native("bus::Dispatch::IsJvmMainThread")
+                    static native boolean isMainThread();
+
+                    /** Native: sleeps briefly until a new message arrives in the JVM mailbox. */
+                    @Native("bus::Dispatch::WaitJvmMessage")
+                    static native void waitForMessage(int millis);
+
+                    /** Native: whether the JVM pump has stopped. */
+                    @Native("bus::Waiters::IsJvmPumpStopped")
+                    static native boolean isPumpStopped();
                     """);
-        // The ART side sleeps on a message loop instead of being pumped by a caller.
         return Template.of("""
                 /** Native: performs every queued call here, on the ART main thread. */
                 @Native("bus::Dispatch::Drain")
-                private static native void drain();
+                static native void drain();
 
-                /** Native: completes every waiting caller with the neutral value. */
+                /** Whether the calling thread is the Android main thread. */
+                static boolean isMainThread() {
+                    return android.os.Looper.myLooper() == android.os.Looper.getMainLooper();
+                }
+
+                /** Native: sleeps briefly until a new message arrives in the ART mailbox. */
+                @Native("bus::Dispatch::WaitArtMessage")
+                static native void waitForMessage(int millis);
+
+                /** Native: whether the ART pump has stopped. */
+                @Native("bus::Waiters::IsArtPumpStopped")
+                static native boolean isPumpStopped();
+
+                /** Native: marks the ART pump stopped and clears queued calls. */
                 @Native("bus::Waiters::Release")
                 private static native void releaseWaiters();
 
@@ -117,22 +135,16 @@ final class JavaBus {
                 /**
                  * Stops the pump. Called once the activity is going away.
                  *
-                 * <p>Nothing will perform the calls that are still queued, so a caller blocked on one
-                 * of them has to be released instead of waiting for an answer that cannot come.</p>
+                 * <p>Nothing will perform the calls that are still queued, so any pending awaitable calls
+                 * are released instead of waiting for an answer that cannot come.</p>
                  */
                 public static void stop() {
                     STARTED = false;
                     HANDLER.removeCallbacks(PUMP);
                     releaseWaiters();
+                    ArtCall.releasePending();
                 }
 
-                /**
-                 * How long the pump waits before looking again on its own.
-                 *
-                 * <p>Nothing should ever wait this long, because native posts a run of the pump the
-                 * moment a call is queued. This slow tick only covers a wake-up that did not make it,
-                 * so a call is late rather than lost.</p>
-                 */
                 private static final long PUMP_SAFETY_MILLIS = 250L;
 
                 private static final android.os.Handler HANDLER =
@@ -162,7 +174,6 @@ final class JavaBus {
     private static List<String> owners(List<Row> rows) {
         Set<String> found = new LinkedHashSet<>();
         for (Row row : rows) {
-            // An answer row comes from the model, not from a method, so it has no owner of its own.
             if (row.owner.startsWith(Packages.GENERATED))
                 continue;
             found.add(row.owner);

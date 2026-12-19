@@ -10,17 +10,17 @@ import java.lang.annotation.*;
  * loop.</p>
  *
  * <pre>{@code
- * @JvmDirectHandler                                   // ArtCall.<name>()
+ * @JvmDirectCallHandler                                   // ArtCall.<name>()
  * public boolean supportsInstancing() {
  *     return false;
  * }
  * }</pre>
  *
- * <p>Same declaration rules as {@link JvmPostHandler}: instance method of a class, not private, not overriding a
+ * <p>Same declaration rules as {@link JvmPostCallHandler}: instance method of a class, not private, not overriding a
  * supertype's.</p>
  */
 @Documented
 @Retention(RetentionPolicy.CLASS)
 @Target(ElementType.METHOD)
-public @interface JvmDirectHandler {
+public @interface JvmDirectCallHandler {
 }

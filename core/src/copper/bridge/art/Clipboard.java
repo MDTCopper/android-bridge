@@ -15,7 +15,7 @@ public class Clipboard {
         this.context = context;
     }
 
-    @ArtDirectHandler
+    @ArtDirectCallHandler
     public String getClipboardText() {
         ClipboardManager manager = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
         if (manager == null || manager.getPrimaryClip() == null)
@@ -24,7 +24,7 @@ public class Clipboard {
         return item == null || item.getText() == null ? null : item.getText().toString();
     }
 
-    @ArtDirectHandler
+    @ArtDirectCallHandler
     public void setClipboardText(String text) {
         ClipboardManager manager = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
         if (manager != null)

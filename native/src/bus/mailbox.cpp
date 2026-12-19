@@ -5,6 +5,8 @@
 #include "gen/vmcall.h"
 #include "util/log.h"
 
+#include <chrono>
+#include <condition_variable>
 #include <deque>
 #include <mutex>
 #include <utility>
@@ -18,6 +20,7 @@ namespace copper::bridge::bus::Mailbox {
 
         struct Mailbox {
             std::mutex mutex;
+            std::condition_variable arrived;
             std::deque<Message> queue;
             bool wakePosted = false;
         };
@@ -69,6 +72,7 @@ namespace copper::bridge::bus::Mailbox {
                 wakeUp = true;
             }
         }
+        box.arrived.notify_all();
 
         // Woken outside the lock: holding one across a JNI call is how a UI thread ends up waiting on a game thread.
         if (wakeUp)
@@ -92,15 +96,23 @@ namespace copper::bridge::bus::Mailbox {
         return out.kind;
     }
 
+    void WaitForMessage(jni::Side me, std::chrono::milliseconds timeout) {
+        Mailbox& box = MailboxOf(me);
+        std::unique_lock<std::mutex> lock(box.mutex);
+        if (!box.queue.empty())
+            return;
+        box.arrived.wait_for(lock, timeout, [&] { return !box.queue.empty(); });
+    }
+
     int Clear(jni::Side side) {
         Mailbox& box = MailboxOf(side);
 
-        // The whole queue is given back outside the lock: releasing a payload attaches to the VM that owns it.
         std::deque<Message> abandoned;
         {
             std::lock_guard<std::mutex> lock(box.mutex);
             abandoned.swap(box.queue);
         }
+        box.arrived.notify_all();
 
         const int count = static_cast<int>(abandoned.size());
         for (Message& message : abandoned)

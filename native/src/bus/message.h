@@ -7,13 +7,12 @@
 
 #include <cstdint>
 
-// One queued call: what it is and what it carries. A synchronous row holds objects built in the target VM as global
-// references; an asynchronous one encodes them in the sender's VM. The payloads share storage, so the message is
-// move-only.
+// One queued call: what it is and what it carries. Every queued row encodes its object parameters into a boxed
+// byte buffer in the sender's VM and decodes them in the target's VM, so no cross-VM global reference is needed.
 
 namespace copper::bridge::bus {
 
-/** The boxed payload of one asynchronous row: one exactly sized block laid out as
+/** The boxed payload of one queued row: one exactly sized block laid out as
  *    [u8 count][u32 len0][value0][u32 len1][value1]...
  *  `count` is the number of object parameters, each `len` an element count; every length is known before encoding. */
 struct Box {
@@ -25,15 +24,11 @@ struct Message {
     gen::Bus::Kind kind = gen::Bus::Kind::None;
     int64_t requestId = 0;
     jint args[gen::Bus::MAX_ARGS] = {};
-    union {
-        jobject refs[gen::Bus::MAX_REFS];
-        Box box;
-    };
+    Box box;
 
-    Message() : refs{} {
-    }
+    Message() = default;
 
-    explicit Message(gen::Bus::Kind row) : kind(row), refs{} {
+    explicit Message(gen::Bus::Kind row) : kind(row) {
     }
 
     ~Message() = default;
@@ -42,8 +37,7 @@ struct Message {
     Message(Message&& from) noexcept;
     Message& operator=(Message&& from) noexcept;
 
-    /** Gives back what this message holds. Explicit, not a destructor: releasing a global reference needs the
-     *  owning side's environment. */
+    /** Releases the boxed payload buffer, if any. */
     void Dispose();
 };
 

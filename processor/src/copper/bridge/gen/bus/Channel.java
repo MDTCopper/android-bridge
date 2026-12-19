@@ -1,10 +1,10 @@
 package copper.bridge.gen.bus;
 
-/** The four things a bus row can be. */
+/** The three things a bus row can be. */
 enum Channel {
-    /** Queued to the ART main thread. A non-void result makes the caller block for the answer. */
+    /** Queued to the target side's pumping thread. */
     POST("Post"),
-    EVENT("Event"),
+    /** Carries an outcome back to the side that issued a post. */
     ANSWER("Answer"),
     /** Not queued at all: performed on the calling thread. */
     DIRECT("Direct");

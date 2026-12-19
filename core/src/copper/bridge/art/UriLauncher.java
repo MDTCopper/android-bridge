@@ -16,7 +16,7 @@ public class UriLauncher {
         this.context = context;
     }
 
-    @ArtPostHandler
+    @ArtPostCallHandler
     public boolean openUri(String uri) {
         try {
             context.startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(uri)));
@@ -27,7 +27,7 @@ public class UriLauncher {
         }
     }
 
-    @ArtPostHandler
+    @ArtPostCallHandler
     public boolean openFolder(String folder) {
         try {
             Intent intent = new Intent(Intent.ACTION_VIEW);

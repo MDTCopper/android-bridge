@@ -27,6 +27,36 @@ public final class TypeRef {
         return "J".equals(code);
     }
 
+    public String boxed() {
+        switch (code) {
+            case "Z": return "Boolean";
+            case "B": return "Byte";
+            case "C": return "Character";
+            case "S": return "Short";
+            case "I": return "Integer";
+            case "J": return "Long";
+            case "F": return "Float";
+            case "D": return "Double";
+            case "V": return "Void";
+            default: return java;
+        }
+    }
+
+    public String defaultValue() {
+        switch (code) {
+            case "Z": return "false";
+            case "B": return "(byte) 0";
+            case "C": return "(char) 0";
+            case "S": return "(short) 0";
+            case "I": return "0";
+            case "J": return "0L";
+            case "F": return "0.0f";
+            case "D": return "0.0d";
+            case "V": return "";
+            default: return "null";
+        }
+    }
+
     public static int size(String code) {
         switch (code) {
             case "Z":

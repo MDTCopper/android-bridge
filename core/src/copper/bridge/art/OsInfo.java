@@ -18,7 +18,7 @@ public class OsInfo {
         this.context = context;
     }
 
-    @ArtDirectHandler
+    @ArtDirectCallHandler
     public int getOsVersion() {
         return Build.VERSION.SDK_INT;
     }
@@ -28,7 +28,7 @@ public class OsInfo {
      * four rotation constants: the translation happens here because the JVM side has no Android types to
      * translate with.
      */
-    @ArtDirectHandler
+    @ArtDirectCallHandler
     @SuppressWarnings("deprecation")
     public int screenRotationDegrees() {
         Display display = display();
@@ -47,7 +47,7 @@ public class OsInfo {
      * or swapped, and the wider of the two is the native orientation, so the answer does not depend on how the
      * device is being held.
      */
-    @ArtDirectHandler
+    @ArtDirectCallHandler
     @SuppressWarnings("deprecation")
     public boolean isNativeLandscape() {
         Display display = display();
@@ -71,7 +71,7 @@ public class OsInfo {
         return manager == null ? null : manager.getDefaultDisplay();
     }
 
-    @ArtDirectHandler
+    @ArtDirectCallHandler
     public long getNativeHeap() {
         return Debug.getNativeHeapAllocatedSize();
     }

@@ -88,7 +88,7 @@ public class BridgeActivity extends android.app.Activity {
      * Called on the ART main thread once the game has handed its first frame to the surface. Empty: this class draws
      * nothing, so a subclass overrides it to take down whatever it showed until then.
      */
-    @ArtEventHandler
+    @ArtPostCallHandler
     public void onFirstFrameDrawn() {
     }
 
@@ -151,7 +151,7 @@ public class BridgeActivity extends android.app.Activity {
         overridePendingTransition(RETURN_ENTER, RETURN_EXIT);
     }
 
-    @ArtPostHandler
+    @ArtPostCallHandler
     public boolean surfaceCreate() {
         runOnUiThread(() -> {
             if (view != null)
@@ -165,7 +165,7 @@ public class BridgeActivity extends android.app.Activity {
         return true;
     }
 
-    @ArtPostHandler
+    @ArtPostCallHandler
     public boolean surfaceDestroy() {
         runOnUiThread(() -> {
             if (view == null)
@@ -177,30 +177,30 @@ public class BridgeActivity extends android.app.Activity {
         return true;
     }
 
-    @ArtPostHandler
+    @ArtPostCallHandler
     public void hide() {
         runOnUiThread(() -> moveTaskToBack(true));
     }
 
-    @ArtPostHandler
+    @ArtPostCallHandler
     public void finishActivity() {
         Log.info("the game asked to finish");
         runOnUiThread(this::leave);
     }
 
-    @ArtPostHandler
+    @ArtPostCallHandler
     public void permissions(int code, String[] permissions) {
         runOnUiThread(() -> requestPermissions(permissions, code));
     }
 
-    @ArtPostHandler
+    @ArtPostCallHandler
     public void forceLandscape(boolean force) {
         setRequestedOrientation(force
                 ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
                 : ActivityInfo.SCREEN_ORIENTATION_USER);
     }
 
-    @ArtPostHandler
+    @ArtPostCallHandler
     public void onscreenKeyboard(boolean visible) {
         if (view == null) {
             Log.warn("the onscreen keyboard was requested before the surface existed");
@@ -241,7 +241,7 @@ public class BridgeActivity extends android.app.Activity {
 
         @Override
         public void surfaceDestroyed(SurfaceHolder holder) {
-            ArtCall.onSurfaceDestroyed();
+            ArtCall.onSurfaceDestroyed().await();
         }
     }
     //endregion

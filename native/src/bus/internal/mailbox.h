@@ -3,6 +3,8 @@
 
 #include "bus/mailbox.h"
 
+#include <chrono>
+
 // The draining end of a mailbox: sending is public, taking one out is the pump's, giving them all back the stop's.
 
 namespace copper::bridge::bus::Mailbox {
@@ -11,6 +13,9 @@ namespace copper::bridge::bus::Mailbox {
     gen::Bus::Kind Take(jni::Side me, Message& out);
 
     void BeginDrain(jni::Side me);
+
+    /** Sleeps up to `timeout` until a message is queued for `me` (or the mailbox is cleared). */
+    void WaitForMessage(jni::Side me, std::chrono::milliseconds timeout);
 
     /** Gives back every message still queued for `side`, nothing performing them any more, and returns the count. */
     int Clear(jni::Side side);

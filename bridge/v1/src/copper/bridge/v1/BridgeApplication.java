@@ -91,6 +91,7 @@ public class BridgeApplication implements Application {
      * type before the game's input class can catch anything. Registering an empty manager for this application
      * makes {@code Controllers} skip the lookup; the bridge has no controller support to offer.
      */
+    @SuppressWarnings("unchecked")
     private static void prepareControllers() {
         try {
             Field managersField = Controllers.class.getDeclaredField("managers");

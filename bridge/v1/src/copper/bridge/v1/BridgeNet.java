@@ -9,7 +9,7 @@ import com.badlogic.gdx.utils.*;
 
 import java.io.*;
 import java.net.HttpURLConnection;
-import java.net.URL;
+import java.net.URI;
 import java.nio.charset.*;
 import java.util.*;
 
@@ -24,7 +24,7 @@ public class BridgeNet implements Net {
     public void sendHttpRequest(HttpRequest request, HttpResponseListener listener) {
         Thread thread = new Thread(() -> {
             try {
-                HttpURLConnection connection = (HttpURLConnection)new URL(request.getUrl()).openConnection();
+                HttpURLConnection connection = (HttpURLConnection)new URI(request.getUrl()).toURL().openConnection();
                 connection.setRequestMethod(request.getMethod());
                 connection.setConnectTimeout(request.getTimeOut());
                 connection.setReadTimeout(request.getTimeOut());

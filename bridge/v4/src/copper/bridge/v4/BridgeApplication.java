@@ -1,7 +1,5 @@
 package copper.bridge.v4;
 
-
-
 import io.anuke.arc.*;
 import io.anuke.arc.collection.*;
 

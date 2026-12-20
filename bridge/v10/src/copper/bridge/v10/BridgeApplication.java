@@ -1,16 +1,14 @@
 package copper.bridge.v10;
 
-import copper.bridge.annotation.BridgeOverride;
-
 import arc.*;
 import arc.audio.*;
 import arc.struct.*;
 import arc.util.Threads;
 
-
 import copper.bridge.*;
 import copper.bridge.gen.*;
 import copper.bridge.util.*;
+import copper.bridge.annotation.*;
 
 /**
  * arc's application object for the JVM side of the bridge. On Android arc is driven by ART - the activity owns the

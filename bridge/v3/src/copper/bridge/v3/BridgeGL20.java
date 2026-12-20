@@ -1,8 +1,7 @@
 package copper.bridge.v3;
 
-import copper.bridge.annotation.BridgeOverride;
-
 import io.anuke.arc.graphics.*;
+import copper.bridge.annotation.*;
 import java.nio.*;
 import org.lwjgl.opengles.*;
 import org.lwjgl.system.*;

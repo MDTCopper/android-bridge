@@ -1,10 +1,6 @@
 package copper.bridge.v9;
 
-import copper.bridge.annotation.BridgeOverride;
-import copper.bridge.annotation.CompatRange;
-
-import arc.Graphics.DisplayMode;
-import arc.Graphics.Monitor;
+import copper.bridge.annotation.*;
 
 /**
  * The floor's graphics shape: 127 still declares the Monitor and display-mode group, which 159 removed. It is

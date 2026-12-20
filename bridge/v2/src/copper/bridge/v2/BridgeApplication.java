@@ -1,14 +1,12 @@
 package copper.bridge.v2;
 
-import copper.bridge.annotation.CompatRange;
-import copper.bridge.annotation.BridgeOverride;
-
 import io.anuke.arc.*;
 import io.anuke.arc.collection.*;
 
 import copper.bridge.*;
 import copper.bridge.gen.*;
 import copper.bridge.util.*;
+import copper.bridge.annotation.*;
 
 import java.util.*;
 

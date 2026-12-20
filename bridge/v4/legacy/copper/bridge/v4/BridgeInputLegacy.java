@@ -1,12 +1,10 @@
 package copper.bridge.v4;
 
-import copper.bridge.annotation.BridgeOverride;
-import copper.bridge.annotation.CompatRange;
-
 import io.anuke.arc.*;
 import io.anuke.arc.func.*;
 
 import copper.bridge.gen.*;
+import copper.bridge.annotation.*;
 
 /** The 5695 text-input shape: {@code accepted} is a Cons. */
 @CompatRange(floor = "5695", ceiling = "5695")

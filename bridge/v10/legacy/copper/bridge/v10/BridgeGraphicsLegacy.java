@@ -1,11 +1,8 @@
 package copper.bridge.v10;
 
-import copper.bridge.annotation.BridgeOverride;
-import copper.bridge.annotation.CompatRange;
-
-import arc.Graphics.Cursor;
-import arc.Graphics.Cursor.SystemCursor;
-import arc.graphics.Pixmap;
+import arc.Graphics.Cursor.*;
+import arc.graphics.*;
+import copper.bridge.annotation.*;
 
 /**
  * The floor's graphics shape: 27930 still has {@code arc.Graphics.Cursor}, which 28063 moved to

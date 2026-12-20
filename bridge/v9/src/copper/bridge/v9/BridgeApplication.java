@@ -1,8 +1,5 @@
 package copper.bridge.v9;
 
-import copper.bridge.annotation.BridgeHandled;
-import copper.bridge.annotation.BridgeOverride;
-
 import arc.*;
 import arc.audio.*;
 import arc.struct.*;
@@ -10,6 +7,7 @@ import arc.struct.*;
 import copper.bridge.*;
 import copper.bridge.gen.*;
 import copper.bridge.util.*;
+import copper.bridge.annotation.*;
 
 import java.util.*;
 

@@ -1,9 +1,5 @@
 package copper.bridge.v4;
 
-import copper.bridge.annotation.BridgeHandled;
-import copper.bridge.annotation.BridgeOverride;
-import copper.bridge.annotation.CompatRange;
-
 import io.anuke.arc.*;
 import io.anuke.arc.files.*;
 import io.anuke.arc.func.*;
@@ -12,6 +8,7 @@ import io.anuke.mindustry.game.*;
 import io.anuke.mindustry.net.*;
 
 import copper.bridge.gen.*;
+import copper.bridge.annotation.*;
 
 /** The 5695 Platform shape: the file chooser takes a Cons and an extension string. */
 @CompatRange(floor = "5695", ceiling = "5695")
@@ -38,7 +35,7 @@ public class BridgeLauncherLegacy extends BridgeLauncher {
 
     @Override
     protected void installEvents() {
-        Events.on(EventType.ClientLoadEvent.class, (Cons<EventType.ClientLoadEvent>)e -> {
+        Events.on(EventType.ClientLoadEvent.class, e -> {
             if (!Core.settings.getBool("landscape"))
                 endForceLandscape();
         });
@@ -46,7 +43,7 @@ public class BridgeLauncherLegacy extends BridgeLauncher {
 
     @Override
     protected void sendCrash(Throwable cause) {
-        CrashSender.send(cause, (Cons<java.io.File>)file -> {
+        CrashSender.send(cause, file -> {
         });
     }
 }

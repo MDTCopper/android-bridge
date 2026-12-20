@@ -134,11 +134,11 @@ public class BridgeGraphics extends Graphics {
         Configuration.LIBRARY_PATH.set(libPath);
         System.setProperty("java.library.path", libPath + File.pathSeparator + System.getProperty("java.library.path", ""));
 
-        // The game jar can carry its own desktop liblwjgl.so at the classpath root; the mapper sends LWJGL's bundled
-        // lookup to the bridge jar's per-ABI copy instead, and it must be set before Platform initializes. Extraction
-        // is pointed at the folder already unpacked, where the bytes match its hash check, so nothing is written.
-        Configuration.BUNDLED_LIBRARY_PATH_MAPPER.set((Function<String, String>) LwjglNatives::mapPath);
-        Configuration.SHARED_LIBRARY_EXTRACT_PATH.set(libPath);
+        // Map LWJGL's bundled names ("lwjgl", "lwjgl_opengles") straight to the unpacked files so Library.loadSystem
+        // takes Method 1 (absolute path -> System.load) directly: it skips classpath lookup (which could hit a desktop
+        // liblwjgl.so in the game jar) and never invokes SharedLibraryLoader (which rejects read-only W^X files and
+        // falls back to java.io.tmpdir/lwjgl_<user>). Must be set before Platform initializes.
+        Configuration.BUNDLED_LIBRARY_NAME_MAPPER.set((Function<String, String>) name -> LwjglNatives.resolve(lwjgl, name));
     }
 
     /** Finds the device's own ANGLE pair: the system's library directories in turn, the first holding both winning. */

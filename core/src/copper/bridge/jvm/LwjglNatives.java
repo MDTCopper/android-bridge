@@ -6,9 +6,9 @@ import copper.bridge.util.*;
 import java.io.*;
 
 /**
- * The LWJGL natives carried inside the bridge jar: unpacks this device's two libraries, and names the jar path
- * LWJGL's bundled lookup has to be mapped to. This runs on the JVM side, the only side that has LWJGL and a loader
- * that can see the bridge jar; how LWJGL is pointed at it is the branch's business.
+ * The LWJGL natives carried inside the bridge jar: unpacks this device's two libraries, and resolves LWJGL's bundled
+ * library names to those unpacked files. This runs on the JVM side, the only side that has LWJGL and a loader that can
+ * see the bridge jar; how LWJGL is pointed at it is the branch's business.
  */
 public final class LwjglNatives {
     private LwjglNatives() {
@@ -50,10 +50,18 @@ public final class LwjglNatives {
     }
 
     /**
-     * Maps the path LWJGL looks a bundled native up at, {@code linux/<arch>/<module>/<file>}, to the copy inside the
-     * bridge jar. {@link #extract()} opens its entries through this too, so the two cannot name different files.
+     * Maps an LWJGL bundled library name (e.g. {@code "lwjgl"}, {@code "lwjgl_opengles"}) to the absolute path of the
+     * copy unpacked under {@code root}, so LWJGL's {@code Library.loadSystem} loads it directly via {@code System.load}
+     * without classpath resource lookup or {@code SharedLibraryLoader} extraction. Falls back to {@code name} unchanged
+     * when no unpacked copy exists.
      */
-    public static String mapPath(String name) {
+    public static String resolve(File root, String name) {
+        File file = new File(root, "lib" + name + ".so");
+        return file.isFile() ? file.getAbsolutePath() : name;
+    }
+
+    /** Maps a relative native entry under {@code linux/<arch>/} to its path inside the bridge jar. */
+    private static String mapPath(String name) {
         return "native/lwjgl/linux/" + arch() + "/" + name;
     }
 

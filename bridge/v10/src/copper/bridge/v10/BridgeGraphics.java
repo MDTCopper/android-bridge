@@ -171,13 +171,11 @@ public abstract class BridgeGraphics extends Graphics {
         Configuration.LIBRARY_PATH.set(libPath);
         System.setProperty("java.library.path", libPath + File.pathSeparator + System.getProperty("java.library.path", ""));
 
-        // LWJGL looks a bundled native up at linux/<arch>/<module>/<file>; the bridge jar keeps the same tail under
-        // native/lwjgl/, and LwjglNatives::mapPath is the one place that layout is written down. LWJGL is then told
-        // to extract into the folder just unpacked, where the bytes are the same and its CRC check matches: nothing
-        // is written again.
-        // LWJGL captures the mapper when Platform initializes, so it must be set here, before the first GL call.
-        Configuration.BUNDLED_LIBRARY_PATH_MAPPER.set((Function<String, String>) LwjglNatives::mapPath);
-        Configuration.SHARED_LIBRARY_EXTRACT_PATH.set(libPath);
+        // Map LWJGL's bundled names ("lwjgl", "lwjgl_opengles") straight to the unpacked files so Library.loadSystem
+        // takes Method 1 (absolute path -> System.load) directly: it skips classpath lookup (which could hit a desktop
+        // liblwjgl.so in the game jar) and never invokes SharedLibraryLoader (which rejects read-only W^X files and
+        // falls back to java.io.tmpdir/lwjgl_<user>). Must be set before Platform initializes.
+        Configuration.BUNDLED_LIBRARY_NAME_MAPPER.set((Function<String, String>) name -> LwjglNatives.resolve(lwjgl, name));
     }
 
     /** Finds the device's own ANGLE pair: the system's library directories in turn, the first holding both winning. */

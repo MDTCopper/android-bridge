@@ -48,7 +48,8 @@ tasks.register('bridgeJarArtifact', Jar) {
     }
 
     // lwjgl java classes keep their package layout so arc can link against them, preserving
-    // multi-release overrides under META-INF/versions/ while stripping manifests, signatures, and module descriptors
+    // multi-release overrides under META-INF/versions/ while stripping manifests, signatures,
+    // module descriptors, and non-Linux/Android platform bindings
     from {
         configurations.lwjglJava.collect { zipTree(it) }
     } {
@@ -59,9 +60,13 @@ tasks.register('bridgeJarArtifact', Jar) {
             def path = details.path
             if (path == 'module-info.class')
                 return true
-            if (path.startsWith('META-INF/'))
-                return !(path.startsWith('META-INF/versions/') && !path.endsWith('/module-info.class'))
-            return false
+            if (path.startsWith('META-INF/')) {
+                if (!path.startsWith('META-INF/versions/') || path.endsWith('/module-info.class'))
+                    return true
+            }
+            return path.contains('org/lwjgl/system/windows/') ||
+                path.contains('org/lwjgl/system/macosx/') ||
+                path.contains('org/lwjgl/system/freebsd/')
         }
     }
 

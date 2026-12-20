@@ -1,16 +1,15 @@
 package copper.bridge.v3;
 
-import copper.bridge.annotation.BridgeOverride;
-
 import io.anuke.arc.*;
-import io.anuke.arc.input.*;
-import io.anuke.arc.scene.*;
 import io.anuke.arc.files.*;
 import io.anuke.arc.function.*;
+import io.anuke.arc.input.*;
+import io.anuke.arc.scene.*;
 import io.anuke.arc.scene.event.*;
 import io.anuke.arc.scene.ui.*;
-import io.anuke.mindustry.core.Platform;
+import io.anuke.mindustry.core.*;
 
+import copper.bridge.annotation.*;
 import copper.bridge.gen.*;
 import copper.bridge.util.*;
 

@@ -1,11 +1,9 @@
 package copper.bridge.v8;
 
-import copper.bridge.annotation.BridgeOverride;
-
 import arc.audio.*;
 import arc.files.*;
 
-import copper.bridge.annotation.CompatRange;
+import copper.bridge.annotation.*;
 import copper.bridge.gen.*;
 
 /**

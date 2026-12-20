@@ -2,15 +2,15 @@ package copper.bridge.v1;
 
 import com.badlogic.gdx.*;
 import com.badlogic.gdx.utils.*;
+import io.anuke.mindustry.*;
+import io.anuke.mindustry.core.*;
+import io.anuke.ucore.core.*;
+import io.anuke.ucore.scene.*;
+import io.anuke.ucore.scene.ui.*;
 
-import copper.bridge.gen.JvmBus;
+import copper.bridge.gen.*;
 import copper.bridge.jvm.Events;
-import copper.bridge.util.Log;
-import io.anuke.mindustry.Vars;
-import io.anuke.mindustry.core.GameState;
-import io.anuke.ucore.core.Core;
-import io.anuke.ucore.scene.Element;
-import io.anuke.ucore.scene.ui.Dialog;
+import copper.bridge.util.*;
 
 /**
  * The branch side of {@link Events}: the handlers, performed on the thread that owns the game. None of what ART

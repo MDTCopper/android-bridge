@@ -2,7 +2,7 @@ package copper.bridge.art;
 
 import android.content.*;
 import android.os.*;
-import android.util.DisplayMetrics;
+import android.util.*;
 import android.view.*;
 
 import copper.bridge.annotation.*;

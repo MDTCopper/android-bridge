@@ -1,6 +1,6 @@
 package copper.bridge.compat.audit;
 
-import org.objectweb.asm.Type;
+import org.objectweb.asm.*;
 
 /** One declaration the branch depends on, reduced to what a Java source declaration can prove. */
 final class MemberTarget {

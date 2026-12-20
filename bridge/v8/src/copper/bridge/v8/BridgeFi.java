@@ -1,10 +1,10 @@
 package copper.bridge.v8;
 
-import copper.bridge.annotation.BridgeOverride;
-
 import arc.Files.*;
 import arc.files.*;
 import arc.util.*;
+
+import copper.bridge.annotation.*;
 
 import java.io.*;
 

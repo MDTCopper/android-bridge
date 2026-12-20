@@ -1,11 +1,9 @@
 package copper.bridge.v10;
 
-import copper.bridge.annotation.BridgeOverride;
-import copper.bridge.annotation.CompatRange;
+import arc.graphics.*;
+import arc.graphics.Cursor.*;
 
-import arc.graphics.Cursor;
-import arc.graphics.Cursor.SystemCursor;
-import arc.graphics.Pixmap;
+import copper.bridge.annotation.*;
 
 /** The ceiling graphics shape: 28063 moved {@code Graphics.Cursor} to {@code arc.graphics.Cursor}. */
 @CompatRange(floor = "28063")

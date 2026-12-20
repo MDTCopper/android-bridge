@@ -1,9 +1,9 @@
 package copper.bridge.v1;
 
-import copper.bridge.annotation.BridgeOverride;
-import copper.bridge.gen.JvmCall;
+import com.badlogic.gdx.audio.*;
 
-import com.badlogic.gdx.audio.Sound;
+import copper.bridge.annotation.*;
+import copper.bridge.gen.*;
 
 /** One sound in ART's mixer; every instance handle belongs to that mixer. */
 public class BridgeSound implements Sound {

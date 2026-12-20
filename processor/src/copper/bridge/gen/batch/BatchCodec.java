@@ -1,8 +1,8 @@
 package copper.bridge.gen.batch;
 
-import copper.bridge.gen.Template;
-import copper.bridge.gen.TypeRef;
-import java.util.List;
+import copper.bridge.gen.*;
+
+import java.util.*;
 
 /**
  * The one buffer a codec reads and writes through, so the little-endian implementation exists once in the tested

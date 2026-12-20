@@ -1,9 +1,8 @@
 package copper.bridge.gen.bus;
 
-import copper.bridge.gen.Template;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import copper.bridge.gen.*;
+
+import java.util.*;
 
 /**
  * Writes {@code gen/bus_stubs.cpp}: one function per (channel-kind, parameters, return) signature, shared by both

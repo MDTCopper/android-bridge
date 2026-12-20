@@ -1,8 +1,8 @@
 package copper.bridge.v3;
 
 import io.anuke.arc.*;
-import io.anuke.arc.input.KeyCode;
 import io.anuke.arc.collection.*;
+import io.anuke.arc.input.*;
 
 import copper.bridge.gen.*;
 import copper.bridge.jvm.Events;

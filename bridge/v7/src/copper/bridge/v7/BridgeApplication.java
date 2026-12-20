@@ -4,9 +4,9 @@ import arc.*;
 import arc.struct.*;
 
 import copper.bridge.*;
+import copper.bridge.annotation.*;
 import copper.bridge.gen.*;
 import copper.bridge.util.*;
-import copper.bridge.annotation.*;
 
 import java.util.*;
 
@@ -17,7 +17,6 @@ import java.util.*;
  */
 public class BridgeApplication implements Application {
     private static final long SURFACE_TIMEOUT_MILLIS = 20000;
-
 
     public final BridgeGraphics graphics;
     public final BridgeInput input;

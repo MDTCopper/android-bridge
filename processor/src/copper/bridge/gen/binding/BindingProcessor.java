@@ -1,22 +1,11 @@
 package copper.bridge.gen.binding;
 
-import copper.bridge.gen.Names;
-import copper.bridge.gen.Output;
-import copper.bridge.gen.Packages;
-import copper.bridge.gen.TypeRef;
-import copper.bridge.gen.Vocabulary;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
-import java.util.TreeMap;
+import copper.bridge.gen.*;
+
+import java.io.*;
+import java.util.*;
 import javax.annotation.processing.*;
-import javax.lang.model.SourceVersion;
+import javax.lang.model.*;
 import javax.lang.model.element.*;
 
 /**

@@ -1,6 +1,6 @@
 package copper.bridge.compat.check;
 
-import copper.bridge.compat.api.JarIndex;
+import copper.bridge.compat.api.*;
 
 import java.io.*;
 import java.net.*;

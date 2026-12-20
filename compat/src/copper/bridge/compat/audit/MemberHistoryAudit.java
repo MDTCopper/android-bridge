@@ -1,17 +1,18 @@
 package copper.bridge.compat.audit;
 
 import com.sun.source.tree.*;
-import com.sun.source.util.JavacTask;
+import com.sun.source.util.*;
 
 import copper.bridge.compat.api.*;
 import copper.bridge.compat.refs.*;
-import javax.tools.*;
+
 import java.io.*;
-import java.net.URI;
-import java.nio.charset.StandardCharsets;
+import java.net.*;
+import java.nio.charset.*;
 import java.nio.file.*;
 import java.util.*;
 import java.util.stream.*;
+import javax.tools.*;
 
 /**
  * Reports game and arc methods, fields and nested classes that appear, disappear and appear again while the outer

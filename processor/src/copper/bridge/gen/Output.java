@@ -1,15 +1,11 @@
 package copper.bridge.gen;
 
-import java.io.IOException;
-import java.io.Writer;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import javax.annotation.processing.ProcessingEnvironment;
-import javax.lang.model.element.Element;
-import javax.tools.Diagnostic;
-import javax.tools.JavaFileObject;
+import java.io.*;
+import java.nio.charset.*;
+import java.nio.file.*;
+import javax.annotation.processing.*;
+import javax.lang.model.element.*;
+import javax.tools.*;
 
 /**
  * Where the two generators put what they produce. The Java half goes through the filer, so javac compiles it

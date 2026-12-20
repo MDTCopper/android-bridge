@@ -1,8 +1,9 @@
 package copper.bridge.art;
 
-import android.content.res.Resources;
-import android.os.Build;
-import android.util.DisplayMetrics;
+import android.content.res.*;
+import android.os.*;
+import android.util.*;
+
 import java.util.*;
 
 /**

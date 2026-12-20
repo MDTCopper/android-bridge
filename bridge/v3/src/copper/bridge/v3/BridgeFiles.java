@@ -1,11 +1,11 @@
 package copper.bridge.v3;
 
-import copper.bridge.annotation.BridgeOverride;
-
 import io.anuke.arc.*;
 import io.anuke.arc.files.*;
 import io.anuke.arc.util.*;
+
 import copper.bridge.*;
+import copper.bridge.annotation.*;
 
 import java.io.*;
 

@@ -1,26 +1,21 @@
 package copper.bridge.v1;
 
-import copper.bridge.annotation.BridgeOverride;
-
-import copper.bridge.annotation.CompatRange;
-import copper.bridge.gen.JvmCall;
-import copper.bridge.util.Log;
-
 import com.badlogic.gdx.*;
 import com.badlogic.gdx.files.*;
-import io.anuke.kryonet.DefaultThreadImpl;
+import io.anuke.kryonet.*;
 import io.anuke.mindustry.core.*;
-import io.anuke.mindustry.core.ThreadHandler.ThreadProvider;
+import io.anuke.mindustry.core.ThreadHandler.*;
 import io.anuke.ucore.function.*;
 import io.anuke.ucore.scene.*;
 import io.anuke.ucore.scene.event.*;
 import io.anuke.ucore.scene.ui.*;
 
-import java.text.DateFormat;
-import java.text.NumberFormat;
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Locale;
+import copper.bridge.annotation.*;
+import copper.bridge.gen.*;
+import copper.bridge.util.*;
+
+import java.text.*;
+import java.util.*;
 
 /**
  * The game's platform hooks for 40..57. The desktop launcher owns a window and Discord; the bridge owns neither,

@@ -1,8 +1,8 @@
 package copper.bridge.gen.batch;
 
-import copper.bridge.gen.Side;
-import java.util.ArrayList;
-import java.util.List;
+import copper.bridge.gen.*;
+
+import java.util.*;
 
 /**
  * One batch channel: a schema class, its header and its records. One class is one channel, so direction, bounds and

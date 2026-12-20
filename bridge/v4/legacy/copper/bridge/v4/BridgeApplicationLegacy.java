@@ -1,7 +1,8 @@
 package copper.bridge.v4;
 
-import copper.bridge.annotation.*;
 import io.anuke.arc.*;
+
+import copper.bridge.annotation.*;
 
 /** The 5695 application shape: the old input and Net implementations. */
 @CompatRange(floor = "5695", ceiling = "5695")

@@ -1,7 +1,6 @@
 package copper.bridge.art;
 
-import copper.bridge.util.Log;
-import copper.bridge.util.LogBackend;
+import copper.bridge.util.*;
 
 /**
  * The backend of the ART side before the native library is loaded: this side owns the log file until then, so

@@ -1,17 +1,15 @@
 package copper.bridge.v1;
 
-import copper.bridge.*;
-import copper.bridge.jvm.Launch;
-import copper.bridge.util.Log;
-
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.utils.GdxNativesLoader;
-import com.badlogic.gdx.utils.SharedLibraryLoader;
-import io.anuke.kryonet.KryoClient;
-import io.anuke.kryonet.KryoServer;
-import io.anuke.mindustry.Mindustry;
-import io.anuke.mindustry.net.Net;
-import io.anuke.ucore.util.OS;
+import com.badlogic.gdx.utils.*;
+import io.anuke.kryonet.*;
+import io.anuke.mindustry.*;
+import io.anuke.mindustry.net.*;
+import io.anuke.ucore.util.*;
+
+import copper.bridge.*;
+import copper.bridge.jvm.*;
+import copper.bridge.util.Log;
 
 import java.io.*;
 

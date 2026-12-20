@@ -1,16 +1,8 @@
 package copper.bridge.gen.bus;
 
-import copper.bridge.gen.Names;
-import copper.bridge.gen.Packages;
-import copper.bridge.gen.Side;
-import copper.bridge.gen.Template;
-import copper.bridge.gen.TypeRef;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import copper.bridge.gen.*;
+
+import java.util.*;
 
 /**
  * Writes one side's call class ({@code ArtCall} / {@code JvmCall}): direct calls run inline on the calling thread,

@@ -1,6 +1,6 @@
 package copper.bridge.util;
 
-import java.nio.IntBuffer;
+import java.nio.*;
 
 /**
  * A re-bindable view of a run of 32 bit signed integers, little-endian byte by byte, so the buffer means the

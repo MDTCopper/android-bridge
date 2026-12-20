@@ -1,6 +1,6 @@
 package copper.bridge.util;
 
-import java.nio.ShortBuffer;
+import java.nio.*;
 
 /**
  * A re-bindable view of a run of 16 bit signed integers: little-endian like every wire buffer, and

@@ -1,9 +1,9 @@
 package copper.bridge.compat.config;
 
 import java.io.*;
-import java.nio.charset.StandardCharsets;
+import java.nio.charset.*;
 import java.nio.file.*;
-import java.util.Properties;
+import java.util.*;
 
 /** One branch's API check configuration: the two jar refs to compare against. */
 public final class CheckConfig {

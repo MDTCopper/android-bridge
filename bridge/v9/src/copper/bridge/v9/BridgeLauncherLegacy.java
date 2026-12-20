@@ -1,10 +1,10 @@
 package copper.bridge.v9;
 
-import copper.bridge.annotation.BridgeOverride;
-
 import arc.*;
 import arc.files.*;
 import arc.func.*;
+
+import copper.bridge.annotation.*;
 
 /**
  * The multi-file entry point of the pre-159 Platform. It lives in a class that never mentions

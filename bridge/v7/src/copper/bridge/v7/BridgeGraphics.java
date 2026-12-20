@@ -1,24 +1,23 @@
 package copper.bridge.v7;
 
-import copper.bridge.annotation.BridgeOverride;
-
 import arc.*;
 import arc.Graphics.Cursor.*;
 import arc.graphics.*;
 import arc.graphics.gl.*;
-
-import copper.bridge.*;
-import copper.bridge.BridgeOptions.GLMode;
-import copper.bridge.jvm.*;
-import copper.bridge.util.*;
 import org.lwjgl.*;
 import org.lwjgl.egl.*;
 import org.lwjgl.opengles.*;
 import org.lwjgl.system.*;
 
+import copper.bridge.*;
+import copper.bridge.BridgeOptions.*;
+import copper.bridge.annotation.*;
+import copper.bridge.jvm.*;
+import copper.bridge.util.*;
+
 import java.io.*;
 import java.nio.*;
-import java.util.function.Function;
+import java.util.function.*;
 
 /**
  * arc's graphics for the JVM side of the bridge. {@code android.opengl} is unreachable in this JVM, so LWJGL's EGL

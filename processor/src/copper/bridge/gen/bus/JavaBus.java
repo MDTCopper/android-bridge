@@ -1,13 +1,8 @@
 package copper.bridge.gen.bus;
 
-import copper.bridge.gen.Packages;
-import copper.bridge.gen.Side;
-import copper.bridge.gen.Template;
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import copper.bridge.gen.*;
+
+import java.util.*;
 
 /**
  * Writes one side's bus class: the binding, the pump, main-thread/wait helpers, and the native entry points.

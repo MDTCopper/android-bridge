@@ -1,9 +1,8 @@
 package copper.bridge.gen.bus;
 
-import copper.bridge.gen.Template;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import copper.bridge.gen.*;
+
+import java.util.*;
 
 /**
  * Writes {@code gen/internal/bus.h}: the row lookups the walk and the stubs use, and the stubs themselves. None of

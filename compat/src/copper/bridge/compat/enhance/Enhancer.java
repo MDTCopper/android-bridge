@@ -1,8 +1,7 @@
 package copper.bridge.compat.enhance;
 
 import org.objectweb.asm.*;
-import org.objectweb.asm.commons.ClassRemapper;
-import org.objectweb.asm.commons.Remapper;
+import org.objectweb.asm.commons.*;
 import org.objectweb.asm.tree.*;
 
 import java.io.*;

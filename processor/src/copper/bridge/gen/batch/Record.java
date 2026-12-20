@@ -1,8 +1,8 @@
 package copper.bridge.gen.batch;
 
-import copper.bridge.gen.Names;
-import java.util.ArrayList;
-import java.util.List;
+import copper.bridge.gen.*;
+
+import java.util.*;
 
 /** One record kind of a schema: an abstract method on the receiving side. */
 final class Record {

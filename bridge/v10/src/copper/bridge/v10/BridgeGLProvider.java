@@ -1,14 +1,14 @@
 package copper.bridge.v10;
 
-import copper.bridge.annotation.BridgeOverride;
-
 import arc.graphics.*;
 import arc.graphics.gl.*;
-
-import java.nio.*;
 import org.lwjgl.*;
 import org.lwjgl.opengles.*;
 import org.lwjgl.system.*;
+
+import copper.bridge.annotation.*;
+
+import java.nio.*;
 
 /**
  * JVM-side implementation of arc's {@link GLProvider}, the one GL entry point v10's arc reaches the driver
@@ -1297,4 +1297,3 @@ public class BridgeGLProvider implements GLProvider {
         GLES30.glVertexAttribIPointer(index, size, type, stride, offset);
     }
 }
-

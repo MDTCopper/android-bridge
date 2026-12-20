@@ -1,9 +1,9 @@
 package copper.bridge.v1;
 
-import copper.bridge.annotation.BridgeOverride;
-import copper.bridge.util.Log;
+import com.badlogic.gdx.*;
 
-import com.badlogic.gdx.ApplicationLogger;
+import copper.bridge.annotation.*;
+import copper.bridge.util.*;
 
 import java.io.*;
 

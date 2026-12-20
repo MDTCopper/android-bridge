@@ -1,6 +1,7 @@
 package copper.bridge.art;
 
 import android.view.*;
+
 import copper.bridge.gen.*;
 
 /**

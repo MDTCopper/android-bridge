@@ -1,21 +1,14 @@
 package copper.bridge.gen.batch;
 
-import copper.bridge.gen.Output;
-import copper.bridge.gen.Packages;
-import copper.bridge.gen.Side;
-import copper.bridge.gen.TypeRef;
-import copper.bridge.gen.Vocabulary;
-import copper.bridge.gen.WireType;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import copper.bridge.gen.*;
+
+import java.io.*;
+import java.util.*;
 import javax.annotation.processing.*;
-import javax.lang.model.SourceVersion;
+import javax.lang.model.*;
 import javax.lang.model.element.*;
-import javax.lang.model.type.TypeMirror;
-import javax.lang.model.util.ElementFilter;
+import javax.lang.model.type.*;
+import javax.lang.model.util.*;
 
 /**
  * Reads the bridge's stream declarations and writes both sides of every batch channel from them. A channel is one

@@ -1,7 +1,7 @@
 package copper.bridge.v7;
 
 import arc.*;
-import arc.input.KeyCode;
+import arc.input.*;
 import arc.struct.*;
 
 import copper.bridge.gen.*;

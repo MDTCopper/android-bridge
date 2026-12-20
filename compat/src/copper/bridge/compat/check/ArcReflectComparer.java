@@ -1,13 +1,10 @@
 package copper.bridge.compat.check;
 
-import copper.bridge.compat.api.ClassInfo;
-import copper.bridge.compat.api.JavaApi;
-import copper.bridge.compat.sources.Git;
-import copper.bridge.compat.sources.SourceTree;
-import java.nio.file.Path;
-import copper.bridge.compat.refs.ArcReflectRef;
-import copper.bridge.compat.sources.RefJars;
+import copper.bridge.compat.api.*;
+import copper.bridge.compat.refs.*;
+import copper.bridge.compat.sources.*;
 
+import java.nio.file.*;
 import java.util.*;
 
 /** Checks that a field named to arc's {@code Reflect} exists at one end of the branch's range. */

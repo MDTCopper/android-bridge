@@ -1,9 +1,8 @@
 package copper.bridge.gen.batch;
 
-import copper.bridge.gen.Names;
-import copper.bridge.gen.Template;
-import java.util.ArrayList;
-import java.util.List;
+import copper.bridge.gen.*;
+
+import java.util.*;
 
 /**
  * Writes the sending half of one channel: the class a caller writes a frame through. The staging buffer is

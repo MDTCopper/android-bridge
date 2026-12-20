@@ -3,13 +3,13 @@ package copper.bridge.compat.api;
 import com.sun.source.tree.*;
 import com.sun.source.util.*;
 
-import javax.lang.model.element.Modifier;
-import javax.tools.*;
 import java.io.*;
-import java.net.URI;
-import java.nio.charset.StandardCharsets;
+import java.net.*;
+import java.nio.charset.*;
 import java.util.*;
-import java.util.stream.Collectors;
+import java.util.stream.*;
+import javax.lang.model.element.*;
+import javax.tools.*;
 
 /**
  * The declarations of one source file, through the JDK parser.

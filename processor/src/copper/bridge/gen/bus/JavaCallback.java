@@ -1,13 +1,8 @@
 package copper.bridge.gen.bus;
 
-import copper.bridge.gen.Names;
-import copper.bridge.gen.Packages;
-import copper.bridge.gen.Side;
-import copper.bridge.gen.Template;
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Set;
+import copper.bridge.gen.*;
+
+import java.util.*;
 
 /**
  * Writes the generated responder class passed as the last parameter to a post handler that declares explicit

@@ -1,9 +1,8 @@
 package copper.bridge.gen.batch;
 
-import copper.bridge.gen.TypeRef;
-import copper.bridge.gen.WireType;
-import java.util.ArrayList;
-import java.util.List;
+import copper.bridge.gen.*;
+
+import java.util.*;
 
 /** One field of a schema's header. */
 final class Field {

@@ -1,18 +1,20 @@
 package copper.bridge.v1;
 
-import copper.bridge.annotation.BridgeOverride;
-
 import com.badlogic.gdx.graphics.*;
-import java.nio.*;
 import org.lwjgl.*;
 import org.lwjgl.opengles.*;
 import org.lwjgl.system.*;
+
+import copper.bridge.annotation.*;
+
+import java.nio.*;
 
 /**
  * JVM-side implementation of libGDX's OpenGL ES 3.0 interface, layered on top of {@link BridgeGL20}: only the ES
  * 3.0 additions live here, and every call travels through LWJGL's OpenGL ES bindings for the reason given
  * there.
  */
+@SuppressWarnings("deprecation")
 public class BridgeGL30 extends BridgeGL20 implements GL30 {
 
     @BridgeOverride

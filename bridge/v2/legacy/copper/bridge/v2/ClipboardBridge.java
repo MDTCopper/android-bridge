@@ -1,10 +1,8 @@
 package copper.bridge.v2;
 
-import copper.bridge.annotation.BridgeOverride;
-import copper.bridge.annotation.CompatRange;
+import io.anuke.arc.util.*;
 
-import io.anuke.arc.util.Clipboard;
-
+import copper.bridge.annotation.*;
 import copper.bridge.gen.*;
 
 /** The floor's {@link Clipboard}: the text methods ART already exposes, behind the interface the game still asks for. */

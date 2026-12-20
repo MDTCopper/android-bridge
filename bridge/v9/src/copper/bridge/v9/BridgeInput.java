@@ -1,12 +1,13 @@
 package copper.bridge.v9;
 
-import copper.bridge.annotation.BridgeOverride;
-
 import arc.*;
 import arc.input.*;
-import copper.bridge.jvm.*;
+
+import copper.bridge.annotation.*;
 import copper.bridge.gen.*;
+import copper.bridge.jvm.*;
 import copper.bridge.util.*;
+
 import java.util.*;
 
 /** The game's input, fed from the packed batches ART produces; polled and read on the game loop thread alone. */

@@ -1,11 +1,11 @@
 package copper.bridge.v1;
 
-import copper.bridge.annotation.BridgeOverride;
-import copper.bridge.gen.JvmCall;
+import com.badlogic.gdx.Files.*;
+import com.badlogic.gdx.files.*;
+import com.badlogic.gdx.utils.*;
 
-import com.badlogic.gdx.Files.FileType;
-import com.badlogic.gdx.files.FileHandle;
-import com.badlogic.gdx.utils.GdxRuntimeException;
+import copper.bridge.annotation.*;
+import copper.bridge.gen.*;
 
 import java.io.*;
 

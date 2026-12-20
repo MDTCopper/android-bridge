@@ -1,6 +1,6 @@
 package copper.bridge.compat.sources;
 
-import copper.bridge.compat.api.JarIndex;
+import copper.bridge.compat.api.*;
 
 import java.io.*;
 import java.nio.file.*;

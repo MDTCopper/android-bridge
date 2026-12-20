@@ -1,8 +1,8 @@
 package copper.bridge.gen.batch;
 
-import copper.bridge.gen.Template;
-import java.util.ArrayList;
-import java.util.List;
+import copper.bridge.gen.*;
+
+import java.util.*;
 
 /**
  * Writes {@code gen/batch.h}: the table of channels and their bounds, generated so the ids native reads cannot

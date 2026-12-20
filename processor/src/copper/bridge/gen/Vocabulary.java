@@ -1,8 +1,7 @@
 package copper.bridge.gen;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
-import javax.lang.model.type.TypeMirror;
+import java.util.*;
+import javax.lang.model.type.*;
 
 /**
  * The closed set of types the bridge lets across. A type outside it is rejected where it is written rather

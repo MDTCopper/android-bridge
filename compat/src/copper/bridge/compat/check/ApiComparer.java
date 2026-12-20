@@ -1,8 +1,8 @@
 package copper.bridge.compat.check;
 
 import copper.bridge.compat.api.*;
-import copper.bridge.compat.refs.ClassRef;
-import copper.bridge.compat.sources.RefJars;
+import copper.bridge.compat.refs.*;
+import copper.bridge.compat.sources.*;
 
 import java.util.*;
 

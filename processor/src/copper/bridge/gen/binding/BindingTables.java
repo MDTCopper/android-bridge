@@ -1,11 +1,8 @@
 package copper.bridge.gen.binding;
 
-import copper.bridge.gen.Template;
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import copper.bridge.gen.*;
+
+import java.util.*;
 
 /**
  * Writes {@code gen/binding.cpp}: the table of classes that declare natives, the slots the reverse calls are

@@ -1,10 +1,11 @@
 package copper.bridge.v8;
 
 import arc.util.*;
-import copper.bridge.*;
-import copper.bridge.jvm.Launch;
-import copper.bridge.util.Log;
 import mindustry.*;
+
+import copper.bridge.*;
+import copper.bridge.jvm.*;
+import copper.bridge.util.Log;
 
 import java.io.*;
 

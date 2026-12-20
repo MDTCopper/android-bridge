@@ -1,10 +1,10 @@
 package copper.bridge.v5;
 
-import copper.bridge.annotation.BridgeOverride;
-
-import io.anuke.arc.Files.FileType;
+import io.anuke.arc.Files.*;
 import io.anuke.arc.files.*;
-import io.anuke.arc.util.ArcRuntimeException;
+import io.anuke.arc.util.*;
+
+import copper.bridge.annotation.*;
 import copper.bridge.gen.*;
 
 import java.io.*;

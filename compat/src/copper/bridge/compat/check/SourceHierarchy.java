@@ -1,9 +1,7 @@
 package copper.bridge.compat.check;
 
-import copper.bridge.compat.api.ClassInfo;
-import copper.bridge.compat.api.JavaApi;
-import copper.bridge.compat.sources.Git;
-import copper.bridge.compat.sources.SourceTree;
+import copper.bridge.compat.api.*;
+import copper.bridge.compat.sources.*;
 
 import java.io.*;
 import java.nio.file.*;

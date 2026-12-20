@@ -7,8 +7,8 @@ import io.anuke.arc.util.*;
 import io.anuke.mindustry.game.*;
 import io.anuke.mindustry.net.*;
 
-import copper.bridge.gen.*;
 import copper.bridge.annotation.*;
+import copper.bridge.gen.*;
 
 /** The 5695 Platform shape: the file chooser takes a Cons and an extension string. */
 @CompatRange(floor = "5695", ceiling = "5695")

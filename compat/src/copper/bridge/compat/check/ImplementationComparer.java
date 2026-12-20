@@ -1,9 +1,9 @@
 package copper.bridge.compat.check;
 
+import org.objectweb.asm.*;
+
 import copper.bridge.compat.api.*;
-import copper.bridge.compat.sources.RefJars;
-import org.objectweb.asm.Opcodes;
-import org.objectweb.asm.Type;
+import copper.bridge.compat.sources.*;
 
 import java.io.*;
 import java.nio.file.*;

@@ -3,8 +3,8 @@ package copper.bridge.v4;
 import io.anuke.arc.*;
 import io.anuke.arc.func.*;
 
-import copper.bridge.gen.*;
 import copper.bridge.annotation.*;
+import copper.bridge.gen.*;
 
 /** The 5695 text-input shape: {@code accepted} is a Cons. */
 @CompatRange(floor = "5695", ceiling = "5695")

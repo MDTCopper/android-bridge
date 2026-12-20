@@ -1,10 +1,8 @@
 package copper.bridge.gen.batch;
 
-import copper.bridge.gen.Packages;
-import copper.bridge.gen.Side;
-import copper.bridge.gen.Template;
-import java.util.ArrayList;
-import java.util.List;
+import copper.bridge.gen.*;
+
+import java.util.*;
 
 /**
  * Writes one side's accessor class: the half of every channel that side takes part in. Which half a side

@@ -1,12 +1,12 @@
 package copper.bridge.compat.check;
 
 import copper.bridge.compat.api.*;
-import copper.bridge.compat.refs.ClassRef;
+import copper.bridge.compat.refs.*;
 import copper.bridge.compat.sources.*;
 
-import java.nio.file.Path;
+import java.nio.file.*;
 import java.util.*;
-import java.util.stream.Collectors;
+import java.util.stream.*;
 
 /**
  * Compares the declarations the branch references between the two ends of its range, reading the game and arc

@@ -1,6 +1,6 @@
 package copper.bridge.util;
 
-import java.nio.FloatBuffer;
+import java.nio.*;
 
 /**
  * A re-bindable view of a run of 32 bit floats: the IEEE-754 bit pattern, little-endian, never the value

@@ -1,28 +1,14 @@
 package copper.bridge.gen.bus;
 
-import copper.bridge.gen.Names;
-import copper.bridge.gen.Output;
-import copper.bridge.gen.Packages;
-import copper.bridge.gen.Side;
-import copper.bridge.gen.TypeRef;
-import copper.bridge.gen.Vocabulary;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
+import copper.bridge.gen.*;
+
+import java.io.*;
+import java.util.*;
 import javax.annotation.processing.*;
-import javax.lang.model.SourceVersion;
+import javax.lang.model.*;
 import javax.lang.model.element.*;
-import javax.lang.model.type.DeclaredType;
-import javax.lang.model.type.TypeKind;
-import javax.lang.model.type.TypeMirror;
-import javax.lang.model.util.ElementFilter;
-import javax.lang.model.util.Elements;
+import javax.lang.model.type.*;
+import javax.lang.model.util.*;
 
 /**
  * Reads the bridge's call declarations and writes both sides of the bus: the Java entry points, awaitable call

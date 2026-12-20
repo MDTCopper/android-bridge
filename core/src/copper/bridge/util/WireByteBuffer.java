@@ -1,6 +1,6 @@
 package copper.bridge.util;
 
-import java.nio.ByteBuffer;
+import java.nio.*;
 
 /**
  * A re-bindable view of a run of bytes, read and written by type. Element and wire form are the same byte;

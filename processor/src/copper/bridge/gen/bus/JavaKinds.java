@@ -1,9 +1,8 @@
 package copper.bridge.gen.bus;
 
-import copper.bridge.gen.Packages;
-import copper.bridge.gen.Template;
-import java.util.ArrayList;
-import java.util.List;
+import copper.bridge.gen.*;
+
+import java.util.*;
 
 /**
  * Writes the generated {@code Kinds} class: one constant per bus row, and the two lookups the log lines use.

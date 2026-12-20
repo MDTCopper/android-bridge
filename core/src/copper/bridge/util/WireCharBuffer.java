@@ -1,6 +1,6 @@
 package copper.bridge.util;
 
-import java.nio.CharBuffer;
+import java.nio.*;
 
 /**
  * A re-bindable view of a run of 16 bit characters, little-endian like every wire buffer, and how a string travels

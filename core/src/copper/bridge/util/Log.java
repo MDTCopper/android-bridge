@@ -1,6 +1,7 @@
 package copper.bridge.util;
 
 import copper.bridge.annotation.*;
+
 import java.io.*;
 import java.nio.charset.*;
 

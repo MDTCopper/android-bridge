@@ -1,15 +1,9 @@
 package copper.bridge.compat.audit;
 
-import copper.bridge.compat.refs.ClassRef;
-import copper.bridge.compat.refs.ClassRefs;
-import copper.bridge.compat.refs.HandledRefs;
-import copper.bridge.compat.refs.ReflectionRef;
-import copper.bridge.compat.refs.ReflectionRefs;
-import copper.bridge.compat.refs.TypeDep;
-import copper.bridge.compat.refs.TypeDeps;
+import copper.bridge.compat.refs.*;
 
 import java.io.*;
-import java.nio.charset.StandardCharsets;
+import java.nio.charset.*;
 import java.nio.file.*;
 import java.util.*;
 

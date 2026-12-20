@@ -1,22 +1,20 @@
 package copper.bridge.v4;
 
-import copper.bridge.annotation.BridgeOverride;
-
 import io.anuke.arc.*;
-import io.anuke.arc.input.*;
-import io.anuke.arc.scene.*;
 import io.anuke.arc.files.*;
 import io.anuke.arc.function.*;
+import io.anuke.arc.input.*;
+import io.anuke.arc.scene.*;
 import io.anuke.arc.scene.event.*;
 import io.anuke.arc.scene.ui.*;
-
-import copper.bridge.gen.*;
-import copper.bridge.v4.UriFi;
-import copper.bridge.util.*;
 import io.anuke.mindustry.*;
 import io.anuke.mindustry.core.*;
 import io.anuke.mindustry.game.*;
 import io.anuke.mindustry.net.*;
+
+import copper.bridge.annotation.*;
+import copper.bridge.gen.*;
+import copper.bridge.util.*;
 
 /**
  * The game launcher for this branch: the game's own {@link ClientLauncher}, so start-up order, loading screen and

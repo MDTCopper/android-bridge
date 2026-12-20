@@ -1,10 +1,9 @@
 package copper.bridge.gen.batch;
 
-import copper.bridge.gen.Packages;
-import copper.bridge.gen.Side;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
+import copper.bridge.gen.*;
+
+import java.io.*;
+import java.util.*;
 
 /**
  * Writes both halves of every batch channel: the accessors, the per-schema codec, and the C++ table of

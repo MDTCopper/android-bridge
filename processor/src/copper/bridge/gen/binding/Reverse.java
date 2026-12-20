@@ -1,8 +1,8 @@
 package copper.bridge.gen.binding;
 
-import copper.bridge.gen.TypeRef;
-import java.util.ArrayList;
-import java.util.List;
+import copper.bridge.gen.*;
+
+import java.util.*;
 
 /**
  * One member native reaches for by name, and how the generated call reaches it. The answer goes through a pointer

@@ -1,11 +1,12 @@
 package copper.bridge.v4;
 
-import copper.bridge.annotation.BridgeOverride;
-
 import io.anuke.arc.graphics.*;
-import java.nio.*;
 import org.lwjgl.opengles.*;
 import org.lwjgl.system.*;
+
+import copper.bridge.annotation.*;
+
+import java.nio.*;
 
 /**
  * JVM-side implementation of arc's OpenGL ES 2.0 interface. The engine runs in a JVM hosted by ART, so {@code

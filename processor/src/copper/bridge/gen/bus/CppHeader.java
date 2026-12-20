@@ -1,8 +1,8 @@
 package copper.bridge.gen.bus;
 
-import copper.bridge.gen.Template;
-import java.util.ArrayList;
-import java.util.List;
+import copper.bridge.gen.*;
+
+import java.util.*;
 
 /**
  * Writes {@code gen/bus.h}: the row ids, the widths the tables were built to, and the two entry shapes. It declares

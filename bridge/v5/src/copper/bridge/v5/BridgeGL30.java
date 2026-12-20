@@ -1,12 +1,13 @@
 package copper.bridge.v5;
 
-import copper.bridge.annotation.BridgeOverride;
-
 import io.anuke.arc.graphics.*;
-import java.nio.*;
 import org.lwjgl.*;
 import org.lwjgl.opengles.*;
 import org.lwjgl.system.*;
+
+import copper.bridge.annotation.*;
+
+import java.nio.*;
 
 /**
  * JVM-side implementation of arc's OpenGL ES 3.0 interface, layered on top of {@link BridgeGL20}: only the ES

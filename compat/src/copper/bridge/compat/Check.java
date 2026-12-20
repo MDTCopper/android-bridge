@@ -1,11 +1,10 @@
 package copper.bridge.compat;
 
+import copper.bridge.compat.api.*;
 import copper.bridge.compat.check.*;
-import copper.bridge.compat.api.JarIndex;
-import copper.bridge.compat.config.CheckConfig;
+import copper.bridge.compat.config.*;
 import copper.bridge.compat.refs.*;
-import copper.bridge.compat.sources.Git;
-import copper.bridge.compat.sources.RefJars;
+import copper.bridge.compat.sources.*;
 
 import java.nio.file.*;
 import java.util.*;

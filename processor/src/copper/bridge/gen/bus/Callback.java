@@ -1,7 +1,6 @@
 package copper.bridge.gen.bus;
 
-import copper.bridge.gen.Names;
-import copper.bridge.gen.TypeRef;
+import copper.bridge.gen.*;
 
 /** One outcome of an asynchronous request: {@code result(String[])} on a handler annotation. */
 final class Callback {

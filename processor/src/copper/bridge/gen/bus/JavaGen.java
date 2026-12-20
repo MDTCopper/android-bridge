@@ -1,12 +1,9 @@
 package copper.bridge.gen.bus;
 
-import copper.bridge.gen.Names;
-import copper.bridge.gen.Packages;
-import copper.bridge.gen.Side;
-import copper.bridge.gen.Template;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
+import copper.bridge.gen.*;
+
+import java.io.*;
+import java.util.*;
 
 /**
  * Writes the Java half of the bus: kind ids, bus classes, call classes, and responder callback classes.

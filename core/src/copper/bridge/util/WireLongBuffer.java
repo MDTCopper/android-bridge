@@ -1,6 +1,6 @@
 package copper.bridge.util;
 
-import java.nio.LongBuffer;
+import java.nio.*;
 
 /**
  * A re-bindable view of a run of 64 bit signed integers, little-endian byte by byte. Also the type a native

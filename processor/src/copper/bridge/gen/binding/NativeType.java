@@ -1,8 +1,8 @@
 package copper.bridge.gen.binding;
 
-import copper.bridge.gen.TypeRef;
-import copper.bridge.gen.Vocabulary;
-import javax.lang.model.type.TypeMirror;
+import copper.bridge.gen.*;
+
+import javax.lang.model.type.*;
 
 /**
  * The types a native declaration may name: the wire vocabulary plus {@code Object}. {@code Object} never

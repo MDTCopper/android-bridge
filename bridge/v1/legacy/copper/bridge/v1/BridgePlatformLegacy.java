@@ -1,25 +1,18 @@
 package copper.bridge.v1;
 
-import copper.bridge.annotation.BridgeOverride;
-
-import copper.bridge.annotation.CompatRange;
-import copper.bridge.gen.JvmCall;
-
 import com.badlogic.gdx.*;
-
-import io.anuke.kryonet.DefaultThreadImpl;
-import io.anuke.mindustry.core.ThreadHandler.ThreadProvider;
-import io.anuke.mindustry.io.Platform;
+import io.anuke.kryonet.*;
+import io.anuke.mindustry.core.ThreadHandler.*;
+import io.anuke.mindustry.io.*;
 import io.anuke.ucore.scene.*;
 import io.anuke.ucore.scene.event.*;
 import io.anuke.ucore.scene.ui.*;
 
-import java.text.DateFormat;
-import java.text.NumberFormat;
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Locale;
-import java.util.Random;
+import copper.bridge.annotation.*;
+import copper.bridge.gen.*;
+
+import java.text.*;
+import java.util.*;
 
 /**
  * The platform hooks for 33..39, where the type still lives in io.anuke.mindustry.io. It is compiled against the

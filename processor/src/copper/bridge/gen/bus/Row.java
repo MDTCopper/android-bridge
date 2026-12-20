@@ -1,11 +1,8 @@
 package copper.bridge.gen.bus;
 
-import copper.bridge.gen.Side;
-import copper.bridge.gen.TypeRef;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import copper.bridge.gen.*;
+
+import java.util.*;
 
 /** One row of the bus: everything the generators need to know about it. */
 final class Row {

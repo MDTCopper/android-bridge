@@ -1,16 +1,15 @@
 package copper.bridge.v9;
 
-import copper.bridge.annotation.BridgeOverride;
-
 import arc.*;
 import arc.files.*;
 import arc.func.*;
-
-import copper.bridge.gen.*;
-import copper.bridge.util.*;
 import mindustry.*;
 import mindustry.core.*;
 import mindustry.game.*;
+
+import copper.bridge.annotation.*;
+import copper.bridge.gen.*;
+import copper.bridge.util.*;
 
 /**
  * The game launcher for this branch, minus the file chooser: the game's own {@link ClientLauncher}, so start-up

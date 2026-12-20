@@ -1,12 +1,9 @@
 package copper.bridge.v4;
 
-import copper.bridge.annotation.BridgeHandled;
-import copper.bridge.annotation.BridgeOverride;
-import copper.bridge.annotation.CompatRange;
-
 import io.anuke.arc.*;
 import io.anuke.arc.func.*;
 
+import copper.bridge.annotation.*;
 import copper.bridge.gen.*;
 
 /** The 5695 Net shape: http takes Cons callbacks. */

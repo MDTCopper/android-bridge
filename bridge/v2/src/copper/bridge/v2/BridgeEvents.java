@@ -1,14 +1,14 @@
 package copper.bridge.v2;
 
 import io.anuke.arc.*;
-import io.anuke.arc.input.KeyCode;
 import io.anuke.arc.collection.*;
+import io.anuke.arc.input.*;
+import io.anuke.mindustry.*;
+import io.anuke.mindustry.core.*;
 
 import copper.bridge.gen.*;
 import copper.bridge.jvm.Events;
 import copper.bridge.util.*;
-import io.anuke.mindustry.Vars;
-import io.anuke.mindustry.core.GameState;
 
 /**
  * The branch side of {@link Events}: the handlers, performed on the thread that owns the game. None of what ART

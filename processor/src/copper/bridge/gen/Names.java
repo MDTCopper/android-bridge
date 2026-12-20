@@ -1,6 +1,6 @@
 package copper.bridge.gen;
 
-import java.util.Locale;
+import java.util.*;
 
 /** Spelling rules shared by the generated Java and C++. */
 public final class Names {

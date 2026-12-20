@@ -1,7 +1,8 @@
 package copper.bridge.gen.binding;
 
-import copper.bridge.gen.TypeRef;
-import java.util.List;
+import copper.bridge.gen.*;
+
+import java.util.*;
 
 /**
  * One native method and the entry that performs it: the declaration supplies the name and descriptor the VM binds

@@ -1,9 +1,9 @@
 package copper.bridge.v1;
 
-import copper.bridge.annotation.BridgeOverride;
-import copper.bridge.gen.JvmCall;
+import com.badlogic.gdx.utils.*;
 
-import com.badlogic.gdx.utils.Clipboard;
+import copper.bridge.annotation.*;
+import copper.bridge.gen.*;
 
 /** libGDX's clipboard, answered by the ART side, which owns the Android clipboard. */
 public class BridgeClipboard implements Clipboard {

@@ -1,9 +1,8 @@
 package copper.bridge.gen.batch;
 
-import copper.bridge.gen.Names;
-import copper.bridge.gen.Template;
-import java.util.ArrayList;
-import java.util.List;
+import copper.bridge.gen.*;
+
+import java.util.*;
 
 /**
  * Writes the receiving half of one channel: the class a caller walks a frame with, by polling and then reading one

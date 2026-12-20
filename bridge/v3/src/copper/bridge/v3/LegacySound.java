@@ -1,12 +1,9 @@
 package copper.bridge.v3;
 
-import copper.bridge.annotation.BridgeHandled;
-import copper.bridge.annotation.BridgeRename;
-import copper.bridge.annotation.BridgeOverride;
-
 import io.anuke.arc.audio.*;
 import io.anuke.arc.files.*;
 
+import copper.bridge.annotation.*;
 import copper.bridge.gen.*;
 
 /**

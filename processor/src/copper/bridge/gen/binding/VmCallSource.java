@@ -1,8 +1,8 @@
 package copper.bridge.gen.binding;
 
-import copper.bridge.gen.Template;
-import java.util.ArrayList;
-import java.util.List;
+import copper.bridge.gen.*;
+
+import java.util.*;
 
 /**
  * Writes {@code gen/vmcall.cpp}: one function per member native reaches for. A pending exception is answered here,

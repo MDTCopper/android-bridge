@@ -1,11 +1,12 @@
 package copper.bridge.v1;
 
-import copper.bridge.annotation.BridgeOverride;
-
 import com.badlogic.gdx.graphics.*;
-import java.nio.*;
 import org.lwjgl.opengles.*;
 import org.lwjgl.system.*;
+
+import copper.bridge.annotation.*;
+
+import java.nio.*;
 
 /**
  * JVM-side implementation of libGDX's OpenGL ES 2.0 interface. The engine runs in a JVM hosted by ART, so {@code

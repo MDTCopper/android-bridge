@@ -1,8 +1,8 @@
 package copper.bridge.gen.bus;
 
-import copper.bridge.gen.Template;
-import java.util.ArrayList;
-import java.util.List;
+import copper.bridge.gen.*;
+
+import java.util.*;
 
 /**
  * Writes {@code gen/bus_tables.cpp}: what the hand-written bus reads to find a row's handler. The

@@ -1,9 +1,6 @@
 package copper.bridge.annotation;
 
-import java.lang.annotation.ElementType;
-import java.lang.annotation.Retention;
-import java.lang.annotation.RetentionPolicy;
-import java.lang.annotation.Target;
+import java.lang.annotation.*;
 
 /**
  * Marks a branch method as an override of a game supertype. This is deliberately separate from {@code @Override}:

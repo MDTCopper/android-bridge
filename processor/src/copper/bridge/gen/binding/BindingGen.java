@@ -1,6 +1,6 @@
 package copper.bridge.gen.binding;
 
-import java.io.IOException;
+import java.io.*;
 
 /**
  * Writes the generated half of the binding layer: the two vocabulary headers, the tables, the walk over them,

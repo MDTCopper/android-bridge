@@ -4,9 +4,9 @@ import arc.*;
 import arc.struct.*;
 
 import copper.bridge.*;
+import copper.bridge.annotation.*;
 import copper.bridge.gen.*;
 import copper.bridge.util.*;
-import copper.bridge.annotation.*;
 
 import java.util.*;
 

@@ -1,10 +1,9 @@
 package copper.bridge.v2;
 
-import copper.bridge.annotation.BridgeOverride;
-import copper.bridge.annotation.CompatRange;
-
 import io.anuke.arc.*;
 import io.anuke.arc.util.*;
+
+import copper.bridge.annotation.*;
 
 /**
  * The floor's application shape: 65 still declares {@code Application.getClipboard}, which 83 replaced with the text

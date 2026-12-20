@@ -51,7 +51,6 @@ public class JvmBootstrap {
         }
     }
 
-
     @Native("jre::Loader::SetEnv")
     private static native void setEnv(String key, String value);
 

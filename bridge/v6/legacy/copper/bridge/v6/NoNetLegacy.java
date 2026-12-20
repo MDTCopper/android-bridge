@@ -1,9 +1,9 @@
 package copper.bridge.v6;
 
-import io.anuke.arc.Net;
+import io.anuke.arc.*;
 
-import copper.bridge.gen.*;
 import copper.bridge.annotation.*;
+import copper.bridge.gen.*;
 
 /** The abstract Net of 6320; the class becomes concrete at 6415. */
 @CompatRange(floor = "6320")

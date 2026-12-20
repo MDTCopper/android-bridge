@@ -1,11 +1,11 @@
 package copper.bridge.v1;
 
-import copper.bridge.annotation.*;
-import copper.bridge.gen.*;
-
 import com.badlogic.gdx.*;
 import com.badlogic.gdx.net.*;
 import com.badlogic.gdx.utils.*;
+
+import copper.bridge.annotation.*;
+import copper.bridge.gen.*;
 
 import java.io.*;
 import java.net.HttpURLConnection;

@@ -1,17 +1,12 @@
 package copper.bridge.v1;
 
-import copper.bridge.annotation.BridgeOverride;
-import copper.bridge.gen.JvmCall;
-import copper.bridge.jvm.InputBatch;
-import copper.bridge.gen.JvmBatch;
-import copper.bridge.util.Log;
-import copper.bridge.util.WireCharBuffer;
-
 import com.badlogic.gdx.*;
+import io.anuke.ucore.core.*;
 
-import io.anuke.ucore.core.Core;
-
-
+import copper.bridge.annotation.*;
+import copper.bridge.gen.*;
+import copper.bridge.jvm.*;
+import copper.bridge.util.*;
 
 import java.util.*;
 

@@ -1,10 +1,10 @@
 package copper.bridge.v9;
 
-import copper.bridge.annotation.BridgeOverride;
-
-import arc.Files.FileType;
+import arc.Files.*;
 import arc.files.*;
-import arc.util.ArcRuntimeException;
+import arc.util.*;
+
+import copper.bridge.annotation.*;
 import copper.bridge.gen.*;
 
 import java.io.*;

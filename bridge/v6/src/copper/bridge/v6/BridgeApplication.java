@@ -4,12 +4,12 @@ import io.anuke.arc.*;
 import io.anuke.arc.collection.*;
 
 import copper.bridge.*;
+import copper.bridge.annotation.*;
 import copper.bridge.gen.*;
 import copper.bridge.util.*;
-import copper.bridge.annotation.*;
 
-import java.util.*;
 import java.lang.reflect.Proxy;
+import java.util.*;
 
 /**
  * arc's application object for the JVM side of the bridge. On Android arc is driven by ART - the activity owns the
@@ -18,7 +18,6 @@ import java.lang.reflect.Proxy;
  */
 public class BridgeApplication implements Application {
     private static final long SURFACE_TIMEOUT_MILLIS = 20000;
-
 
     public final BridgeGraphics graphics;
     public final BridgeInput input;

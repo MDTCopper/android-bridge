@@ -1,13 +1,12 @@
 package copper.bridge.compat.check;
 
-import copper.bridge.compat.api.*;
-import copper.bridge.compat.refs.HandledRefs;
-import copper.bridge.compat.refs.ReflectionRef;
-import copper.bridge.compat.sources.RefJars;
-import copper.bridge.compat.sources.SourceTree;
-import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.*;
 
-import java.nio.file.Path;
+import copper.bridge.compat.api.*;
+import copper.bridge.compat.refs.*;
+import copper.bridge.compat.sources.*;
+
+import java.nio.file.*;
 import java.util.*;
 
 /**

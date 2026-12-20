@@ -1,12 +1,11 @@
 package copper.bridge.v9;
 
-import copper.bridge.annotation.BridgeOverride;
-
 import arc.*;
 import arc.files.*;
 import arc.struct.*;
-import copper.bridge.annotation.CompatRange;
 import mindustry.ui.FileChooser.*;
+
+import copper.bridge.annotation.*;
 
 /**
  * The file chooser as Mindustry 159 and later declare it: one {@code FileChooserParams} request object

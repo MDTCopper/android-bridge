@@ -1,7 +1,6 @@
 package copper.bridge.gen;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
+import java.util.*;
 
 /**
  * The buffer types a schema may declare a sequence as: the one shape both readable on the receiving side and

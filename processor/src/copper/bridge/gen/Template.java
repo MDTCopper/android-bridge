@@ -1,7 +1,6 @@
 package copper.bridge.gen;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
+import java.util.*;
 
 /**
  * One piece of generated text with named holes in it. {@code {{name}}} marks a hole and {@link #with} fills

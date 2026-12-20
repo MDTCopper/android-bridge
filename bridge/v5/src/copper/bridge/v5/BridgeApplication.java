@@ -7,10 +7,6 @@ import io.anuke.arc.collection.*;
 
 import copper.bridge.*;
 import copper.bridge.gen.*;
-import copper.bridge.v5.BridgeEvents;
-import copper.bridge.v5.BridgeFiles;
-import copper.bridge.v5.LegacyAudio;
-import copper.bridge.v5.BridgeGraphics;
 import copper.bridge.util.*;
 
 import java.util.*;
@@ -212,7 +208,7 @@ public class BridgeApplication implements Application {
 
         @BridgeOverride
         public boolean openURI(String uri) {
-            return JvmCall.openUri(uri);
+            return JvmCall.openUri(uri).await();
         }
     }
 

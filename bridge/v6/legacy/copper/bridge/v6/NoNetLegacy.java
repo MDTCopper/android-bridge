@@ -14,6 +14,6 @@ public class NoNetLegacy extends Net {
     @BridgeOverride
     @Override
     public boolean openURI(String uri) {
-        return JvmCall.openUri(uri);
+        return JvmCall.openUri(uri).await();
     }
 }

@@ -195,12 +195,12 @@ public class BridgeApplication implements Application {
 
     @BridgeOverride
     public boolean openURI(String uri) {
-        return JvmCall.openUri(uri);
+        return JvmCall.openUri(uri).await();
     }
 
     @BridgeOverride
     public boolean openFolder(String folder) {
-        return JvmCall.openFolder(folder);
+        return JvmCall.openFolder(folder).await();
     }
 
     /** Queues work for the loop thread, the only thread allowed to touch the game. */

@@ -1,16 +1,12 @@
 package copper.bridge.v3;
 
-import copper.bridge.annotation.BridgeOverride;
-
 import io.anuke.arc.*;
 import io.anuke.arc.collection.*;
 
 import copper.bridge.*;
 import copper.bridge.gen.*;
-import copper.bridge.v3.BridgeGraphics;
-import copper.bridge.v3.BridgeEvents;
-import copper.bridge.v3.BridgeFiles;
 import copper.bridge.util.*;
+import copper.bridge.annotation.*;
 
 import java.util.*;
 
@@ -220,7 +216,7 @@ public class BridgeApplication implements Application {
 
         @BridgeOverride
         public boolean openURI(String uri) {
-            return JvmCall.openUri(uri);
+            return JvmCall.openUri(uri).await();
         }
     }
 

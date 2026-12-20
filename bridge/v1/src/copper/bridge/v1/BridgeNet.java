@@ -1,18 +1,16 @@
 package copper.bridge.v1;
 
-import copper.bridge.annotation.BridgeOverride;
-
-import copper.bridge.gen.JvmCall;
-import copper.bridge.util.Log;
+import copper.bridge.annotation.*;
+import copper.bridge.gen.*;
 
 import com.badlogic.gdx.*;
-
 import com.badlogic.gdx.net.*;
 import com.badlogic.gdx.utils.*;
 
 import java.io.*;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.nio.charset.*;
 import java.util.*;
 
 /**
@@ -37,7 +35,7 @@ public class BridgeNet implements Net {
                 if (content != null && !content.isEmpty()) {
                     connection.setDoOutput(true);
                     try (OutputStream out = connection.getOutputStream()) {
-                        out.write(content.getBytes("UTF-8"));
+                        out.write(content.getBytes(StandardCharsets.UTF_8));
                     }
                 }
 
@@ -95,7 +93,7 @@ public class BridgeNet implements Net {
     @Override
     @BridgeOverride
     public boolean openURI(String uri) {
-        return JvmCall.openUri(uri);
+        return JvmCall.openUri(uri).await();
     }
 
     /** One completed HTTP response, read fully before the listener sees it. */
@@ -119,11 +117,7 @@ public class BridgeNet implements Net {
         @Override
         @BridgeOverride
         public String getResultAsString() {
-            try {
-                return new String(body, "UTF-8");
-            } catch (UnsupportedEncodingException e) {
-                return new String(body);
-            }
+            return new String(body, StandardCharsets.UTF_8);
         }
 
         @Override

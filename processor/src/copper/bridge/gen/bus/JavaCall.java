@@ -205,7 +205,7 @@ final class JavaCall {
 
     private static Template holder(String bus, String pumpMethod, Row request) {
         String holder = Names.holder(request.name);
-        Callback resultCallback = findResultCallback(request);
+        Callback resultCallback = !request.result.isVoid ? findResultCallback(request) : null;
         boolean awaitReturnsValue = resultCallback != null && resultCallback.payload != null;
         String awaitReturnType = awaitReturnsValue ? resultCallback.payload.java : "void";
 

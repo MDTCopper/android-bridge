@@ -1,17 +1,12 @@
 package copper.bridge.v6;
 
-import copper.bridge.annotation.BridgeHandled;
-import copper.bridge.annotation.BridgeOverride;
-
 import io.anuke.arc.*;
 import io.anuke.arc.collection.*;
 
 import copper.bridge.*;
-import copper.bridge.v6.BridgeEvents;
-import copper.bridge.v6.BridgeGraphics;
-import copper.bridge.v6.BridgeInput;
 import copper.bridge.gen.*;
 import copper.bridge.util.*;
+import copper.bridge.annotation.*;
 
 import java.util.*;
 import java.lang.reflect.Proxy;
@@ -177,7 +172,7 @@ public class BridgeApplication implements Application {
             reason = "the constructor exists only if Net is a class; the interface era cannot use it")
     private static Net createNet() {
         try {
-            return (Net)Net.class.getConstructor().newInstance();
+            return Net.class.getConstructor().newInstance();
         } catch (Throwable ignored) {
         }
         try {
@@ -188,7 +183,7 @@ public class BridgeApplication implements Application {
             return (Net)Proxy.newProxyInstance(Net.class.getClassLoader(), new Class<?>[] {Net.class},
                     (proxy, method, args) -> {
                         if ("openURI".equals(method.getName()))
-                            return JvmCall.openUri((String)args[0]);
+                            return JvmCall.openUri((String)args[0]).await();
                         return method.getReturnType() == boolean.class ? Boolean.FALSE : null;
                     });
         } catch (Throwable e) {

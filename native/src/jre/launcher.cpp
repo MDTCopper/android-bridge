@@ -1,5 +1,6 @@
 #include "jre/launcher.h"
 
+#include "bus/waiters.h"
 #include "gen/binding.h"
 #include "gen/vmcall.h"
 #include "jre/internal/launcher.h"
@@ -68,6 +69,7 @@ namespace copper::bridge::jre::Launcher {
         }
 
         Log::Info("LAUNCHER", "the JVM is gone, leaving this screen");
+        bus::Waiters::MarkJvmStopped();
         fflush(nullptr);
         RequestArtEnd();
         Log::CloseFile();

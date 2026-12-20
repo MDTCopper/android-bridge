@@ -3,11 +3,13 @@
 
 #include <jni.h>
 
-// Pump lifecycle state: when a pump stops, pending awaitable calls stop waiting instead of hanging.
+// Pump lifecycle state: when either pump stops, pending awaitable calls stop waiting instead of hanging.
 
 namespace copper::bridge::bus::Waiters {
 
     void Release(JNIEnv*, jclass);
+
+    void MarkJvmStopped();
 
     jboolean IsArtPumpStopped(JNIEnv*, jclass);
 

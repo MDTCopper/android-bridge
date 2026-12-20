@@ -14,8 +14,11 @@ namespace copper::bridge::bus::Mailbox {
 
     void BeginDrain(jni::Side me);
 
-    /** Sleeps up to `timeout` until a message is queued for `me` (or the mailbox is cleared). */
+    /** Sleeps up to `timeout` until a message is queued for `me` (or either pump stops). */
     void WaitForMessage(jni::Side me, std::chrono::milliseconds timeout);
+
+    /** Wakes any thread currently waiting on `side`'s mailbox. */
+    void Notify(jni::Side side);
 
     /** Gives back every message still queued for `side`, nothing performing them any more, and returns the count. */
     int Clear(jni::Side side);

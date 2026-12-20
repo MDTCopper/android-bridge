@@ -1,6 +1,7 @@
 #include "bus/mailbox.h"
 #include "bus/internal/mailbox.h"
 
+#include "bus/internal/waiters.h"
 #include "gen/binding.h"
 #include "gen/vmcall.h"
 #include "util/log.h"
@@ -99,9 +100,17 @@ namespace copper::bridge::bus::Mailbox {
     void WaitForMessage(jni::Side me, std::chrono::milliseconds timeout) {
         Mailbox& box = MailboxOf(me);
         std::unique_lock<std::mutex> lock(box.mutex);
-        if (!box.queue.empty())
+        if (!box.queue.empty() || Waiters::IsStopped())
             return;
-        box.arrived.wait_for(lock, timeout, [&] { return !box.queue.empty(); });
+        box.arrived.wait_for(lock, timeout, [&] { return !box.queue.empty() || Waiters::IsStopped(); });
+    }
+
+    void Notify(jni::Side side) {
+        Mailbox& box = MailboxOf(side);
+        {
+            std::lock_guard<std::mutex> lock(box.mutex);
+        }
+        box.arrived.notify_all();
     }
 
     int Clear(jni::Side side) {

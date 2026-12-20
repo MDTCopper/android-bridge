@@ -241,6 +241,10 @@ public class BridgeActivity extends android.app.Activity {
 
         @Override
         public void surfaceDestroyed(SurfaceHolder holder) {
+            if (leaving || isFinishing()) {
+                ArtCall.onSurfaceDestroyed();
+                return;
+            }
             ArtCall.onSurfaceDestroyed().await();
         }
     }

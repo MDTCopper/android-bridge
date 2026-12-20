@@ -23,6 +23,10 @@ tasks.register('bridgeJarArtifact', Jar) {
     archiveFileName = "bridge-${project.version}.jar"
     destinationDirectory = layout.buildDirectory.dir('libs')
 
+    manifest {
+        attributes 'Multi-Release': 'true'
+    }
+
     // ART payload: the shared half only; a branch is never loaded on ART.
     from(layout.buildDirectory.dir('dex')) { include '*.dex' }
 
@@ -43,12 +47,22 @@ tasks.register('bridgeJarArtifact', Jar) {
         into 'native/bridge'
     }
 
-    // lwjgl java classes keep their package layout so arc can link against them
+    // lwjgl java classes keep their package layout so arc can link against them, preserving
+    // multi-release overrides under META-INF/versions/ while stripping manifests, signatures, and module descriptors
     from {
         configurations.lwjglJava.collect { zipTree(it) }
     } {
-        exclude 'META-INF/**'
-        exclude 'module-info.class'
+        includeEmptyDirs = false
+        exclude { details ->
+            if (details.isDirectory())
+                return false
+            def path = details.path
+            if (path == 'module-info.class')
+                return true
+            if (path.startsWith('META-INF/'))
+                return !(path.startsWith('META-INF/versions/') && !path.endsWith('/module-info.class'))
+            return false
+        }
     }
 
     // lwjgl android natives, under the prefix the bridge's own mapper adds to LWJGL's bundled lookup

@@ -2,6 +2,7 @@ package copper.bridge.jvm;
 
 import copper.bridge.*;
 import copper.bridge.branch.*;
+import copper.bridge.gen.*;
 import copper.bridge.util.*;
 
 import java.lang.reflect.*;
@@ -23,6 +24,7 @@ public final class Launch {
     }
 
     public static void start(String[] args) {
+        JvmBus.bindMainThread();
         invoke(resolve(), args);
     }
 

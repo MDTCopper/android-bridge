@@ -9,10 +9,7 @@
 #include "jni/env.h"
 #include "util/log.h"
 
-#include <atomic>
 #include <chrono>
-#include <sys/syscall.h>
-#include <unistd.h>
 #include <utility>
 
 // Performing a call: the pump that drains one side's whole mailbox, and the two ways a row can run - posted, on the
@@ -24,12 +21,6 @@ namespace copper::bridge::bus::Dispatch {
     namespace Log = util::Log;
 
     namespace {
-
-        std::atomic<long> jvmMainTid{0};
-
-        long CurrentTid() {
-            return static_cast<long>(syscall(SYS_gettid));
-        }
 
         /** Makes the call and hands back the raw result; a null target means a static method, as for answers. */
         jvalue CallTarget(JNIEnv* env, char return_code, jobject target, jclass clazz, jmethodID method,
@@ -251,16 +242,11 @@ namespace copper::bridge::bus::Dispatch {
     }
 
     void Pump(JNIEnv* env, jclass) {
-        jvmMainTid.store(CurrentTid(), std::memory_order_relaxed);
         PumpSide(jni::Side::Jvm, env);
     }
 
     void Drain(JNIEnv* env, jclass) {
         PumpSide(jni::Side::Art, env);
-    }
-
-    jboolean IsJvmMainThread(JNIEnv*, jclass) {
-        return CurrentTid() == jvmMainTid.load(std::memory_order_relaxed) ? JNI_TRUE : JNI_FALSE;
     }
 
     void WaitArtMessage(JNIEnv*, jclass, jint millis) {
@@ -269,10 +255,6 @@ namespace copper::bridge::bus::Dispatch {
 
     void WaitJvmMessage(JNIEnv*, jclass, jint millis) {
         Mailbox::WaitForMessage(jni::Side::Jvm, std::chrono::milliseconds(millis > 0 ? millis : 1));
-    }
-
-    void RecordJvmMainThread() {
-        jvmMainTid.store(CurrentTid(), std::memory_order_relaxed);
     }
 
 } // namespace copper::bridge::bus::Dispatch

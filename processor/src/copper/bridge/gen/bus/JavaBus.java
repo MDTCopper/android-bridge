@@ -76,13 +76,26 @@ final class JavaBus {
     private static Template pump(Side side) {
         if (side == Side.JVM)
             return Template.of("""
-                    /** Native: performs every queued post and answer on this thread. Call it once per frame. */
+                    /**
+                     * Native: performs every queued post and answer on this thread. Call it once per frame from the
+                     * thread bound via {@link #bindMainThread()}; calling it from any other thread is undefined
+                     * behavior.
+                     */
                     @Native("bus::Dispatch::Pump")
                     public static native void pump();
 
-                    /** Native: whether the calling thread is the JVM pumping thread. */
-                    @Native("bus::Dispatch::IsJvmMainThread")
-                    static native boolean isMainThread();
+                    /**
+                     * Binds the calling thread as the JVM pumping thread. Call once on the JVM main thread before
+                     * pumping; calling {@link #pump()} from any other thread is undefined behavior.
+                     */
+                    public static void bindMainThread() {
+                        mainThread = Thread.currentThread();
+                    }
+
+                    /** Whether the calling thread is the JVM pumping thread bound via {@link #bindMainThread()}. */
+                    static boolean isMainThread() {
+                        return Thread.currentThread() == mainThread;
+                    }
 
                     /** Native: sleeps briefly until a new message arrives in the JVM mailbox. */
                     @Native("bus::Dispatch::WaitJvmMessage")
@@ -91,6 +104,8 @@ final class JavaBus {
                     /** Native: whether the JVM pump has stopped. */
                     @Native("bus::Waiters::IsJvmPumpStopped")
                     static native boolean isPumpStopped();
+
+                    private static volatile Thread mainThread;
                     """);
         return Template.of("""
                 /** Native: performs every queued call here, on the ART main thread. */

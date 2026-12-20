@@ -18,17 +18,11 @@ namespace copper::bridge::bus::Dispatch {
     /** Performs every call queued for ART, on this thread. The ART message loop's entry point. */
     void Drain(JNIEnv* env, jclass);
 
-    /** Whether the calling thread is the JVM pumping thread. */
-    jboolean IsJvmMainThread(JNIEnv* env, jclass);
-
     /** Sleeps up to `millis` waiting for a message to arrive in the ART mailbox. */
     void WaitArtMessage(JNIEnv* env, jclass, jint millis);
 
     /** Sleeps up to `millis` waiting for a message to arrive in the JVM mailbox. */
     void WaitJvmMessage(JNIEnv* env, jclass, jint millis);
-
-    /** Records the calling thread as the JVM pumping thread. */
-    void RecordJvmMainThread();
 
 } // namespace copper::bridge::bus::Dispatch
 

@@ -1,7 +1,6 @@
 #include "bus/handlers.h"
 #include "bus/internal/handlers.h"
 
-#include "bus/dispatch.h"
 #include "jni/env.h"
 #include "util/jni.h"
 #include "util/log.h"
@@ -284,7 +283,6 @@ namespace copper::bridge::bus::Handlers {
     }
 
     void BindJvm(JNIEnv* env, jclass, jobject handlers) {
-        Dispatch::RecordJvmMainThread();
         BindSide(jni::Side::Jvm, env, handlers);
     }
 

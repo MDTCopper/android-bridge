@@ -14,7 +14,7 @@ final class LegacySound implements Sound {
     private final int sound;
 
     LegacySound(Fi file) {
-        this.sound = JvmCall.newSound(file.name(), file.readBytes());
+        this.sound = JvmCall.newSound(file.path(), file.readBytes());
     }
 
     @BridgeOverride

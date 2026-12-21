@@ -108,7 +108,7 @@ public class BridgeGraphics implements Graphics {
         }
 
         Configuration.DISABLE_HASH_CHECKS.set(true);
-        Configuration.MEMORY_ALLOCATOR.set("stdlib");
+        Configuration.MEMORY_ALLOCATOR.set("system");
         Configuration.EGL_LIBRARY_NAME.set(egl);
         Configuration.OPENGLES_LIBRARY_NAME.set(gles);
         Configuration.OPENGLES_EXPLICIT_INIT.set(true);

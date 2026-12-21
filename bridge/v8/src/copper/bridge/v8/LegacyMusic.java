@@ -19,7 +19,7 @@ final class LegacyMusic implements Music {
     private OnCompletionListener listener;
 
     LegacyMusic(Fi file) {
-        this.music = JvmCall.newMusic(file.name(), file.readBytes());
+        this.music = JvmCall.newMusic(file.path(), file.readBytes());
         if (music > 0)
             MusicListeners.put(music, this::completed);
     }

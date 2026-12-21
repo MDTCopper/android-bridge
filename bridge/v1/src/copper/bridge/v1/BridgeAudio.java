@@ -8,8 +8,8 @@ import copper.bridge.annotation.*;
 import copper.bridge.gen.*;
 
 /**
- * libGDX audio for the bridge. Sound effects cross to ART, which owns the audio device; music and direct audio
- * devices stay silent: uCore's music class is disabled and the game only loads sound effects.
+ * libGDX audio for the bridge. Sound effects and music cross to ART, which owns the audio device; raw PCM devices
+ * stay silent to keep the non-null contract.
  */
 public class BridgeAudio implements Audio {
 
@@ -28,12 +28,12 @@ public class BridgeAudio implements Audio {
     @Override
     @BridgeOverride
     public Sound newSound(FileHandle file) {
-        return new BridgeSound(JvmCall.newSound(file.name(), file.readBytes()));
+        return new BridgeSound(JvmCall.newSound(file.path(), file.readBytes()));
     }
 
     @Override
     @BridgeOverride
     public Music newMusic(FileHandle file) {
-        return new BridgeMusic();
+        return new BridgeMusic(file);
     }
 }

@@ -129,6 +129,11 @@ public class BridgeEvents implements Events {
         input.backTap();
     }
 
+    @Override
+    public void onMusicComplete(int music) {
+        MusicListeners.complete(music);
+    }
+
     private static boolean hasDialog() {
         try {
             if (Core.scene == null)

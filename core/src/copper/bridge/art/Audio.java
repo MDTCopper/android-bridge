@@ -10,6 +10,7 @@ import copper.bridge.util.*;
 import java.io.*;
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
 
 /**
  * The game's sound and music on the device. The JVM side cannot reach {@code android.media}, so it hands the bytes
@@ -29,6 +30,13 @@ public class Audio {
     private final File dir;
     private final BlockingQueue<Runnable> queue = new LinkedBlockingQueue<>();
 
+    /** Guards lazy creation and release of {@link #pool} across loader and audio worker threads. */
+    private final Object poolLock = new Object();
+    /** Guards {@link #musics}, {@link #prepared} and {@link #nextMusic} across loader and game threads. */
+    private final Object musicLock = new Object();
+    /** Guards writing staged audio files so concurrent asset loads do not race on the same path. */
+    private final Object stageLock = new Object();
+
     /** Handle to stream, and back, for the ids the game holds. */
     private final Map<Integer, Integer> streamOfHandle = new HashMap<>();
     private final Map<Integer, Integer> handleOfStream = new HashMap<>();
@@ -38,9 +46,9 @@ public class Audio {
     private final Map<Integer, MediaPlayer> musics = new HashMap<>();
     private final Set<Integer> prepared = new HashSet<>();
 
-    private SoundPool pool;
+    private volatile SoundPool pool;
     private int nextMusic = 1;
-    private int nextHandle = 1;
+    private final AtomicInteger nextHandle = new AtomicInteger(1);
 
     public Audio() {
         // the staged files outlive a run, so they belong with the bridge's cache, not with the app's throwaway one
@@ -87,7 +95,7 @@ public class Audio {
         if (sound <= 0 || (!loop && volume <= 0.001f))
             return -1;
 
-        int handle = nextHandle++;
+        int handle = nextHandle.getAndIncrement();
         run(() -> {
             float[] gains = gains(pan, volume);
             int stream = pool().play(sound, gains[0], gains[1], 1, loop ? -1 : 0, pitch);
@@ -205,18 +213,19 @@ public class Audio {
     }
 
     private void disposeSoundNow(int sound) {
+        SoundPool current = pool;
         Deque<Integer> streams = streamsOfSound.remove(sound);
         if (streams != null) {
             for (int stream : streams) {
                 Integer handle = handleOfStream.remove(stream);
                 if (handle != null)
                     streamOfHandle.remove(handle);
-                if (pool != null)
-                    pool.stop(stream);
+                if (current != null)
+                    current.stop(stream);
             }
         }
-        if (pool != null)
-            pool.unload(sound);
+        if (current != null)
+            current.unload(sound);
     }
 
     //endregion
@@ -229,141 +238,168 @@ public class Audio {
         if (file == null)
             return -1;
 
-        int music = nextMusic++;
         MediaPlayer player = new MediaPlayer();
         try {
+            player.setAudioAttributes(new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_GAME)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build());
             player.setDataSource(file.getAbsolutePath());
         } catch (Throwable t) {
             Log.warn("audio: cannot open " + name + ": " + t);
             player.release();
             return -1;
         }
-        player.setOnCompletionListener(completed -> ArtCall.onMusicComplete(music));
-        musics.put(music, player);
+        int music;
+        synchronized (musicLock) {
+            music = nextMusic++;
+            musics.put(music, player);
+        }
+        int id = music;
+        player.setOnCompletionListener(completed -> ArtCall.onMusicComplete(id));
         return music;
     }
 
     @ArtDirectCallHandler
     public void playMusic(int music) {
-        MediaPlayer player = musics.get(music);
-        if (player == null)
-            return;
-        try {
-            if (!prepared.contains(music)) {
-                player.prepare();
-                prepared.add(music);
+        synchronized (musicLock) {
+            MediaPlayer player = musics.get(music);
+            if (player == null)
+                return;
+            try {
+                if (!prepared.contains(music)) {
+                    player.prepare();
+                    prepared.add(music);
+                }
+                player.start();
+            } catch (Throwable t) {
+                Log.warn("audio: cannot play music " + music + ": " + t);
             }
-            player.start();
-        } catch (Throwable t) {
-            Log.warn("audio: cannot play music " + music + ": " + t);
         }
     }
 
     @ArtDirectCallHandler
     public void pauseMusic(int music) {
-        MediaPlayer player = musics.get(music);
-        if (player == null)
-            return;
-        try {
-            if (player.isPlaying())
-                player.pause();
-        } catch (Throwable t) {
-            Log.warn("audio: cannot pause music " + music + ": " + t);
+        synchronized (musicLock) {
+            MediaPlayer player = musics.get(music);
+            if (player == null)
+                return;
+            try {
+                if (player.isPlaying())
+                    player.pause();
+            } catch (Throwable t) {
+                Log.warn("audio: cannot pause music " + music + ": " + t);
+            }
         }
     }
 
     /** Stops and rewinds, which is what arc's own music does; a later play prepares it again. */
     @ArtDirectCallHandler
     public void stopMusic(int music) {
-        MediaPlayer player = musics.get(music);
-        if (player == null)
-            return;
-        try {
-            if (prepared.contains(music))
+        synchronized (musicLock) {
+            MediaPlayer player = musics.get(music);
+            if (player == null || !prepared.remove(music))
+                return;
+            try {
                 player.seekTo(0);
-            player.stop();
-        } catch (Throwable t) {
-            Log.warn("audio: cannot stop music " + music + ": " + t);
+                player.stop();
+            } catch (Throwable t) {
+                Log.warn("audio: cannot stop music " + music + ": " + t);
+            }
         }
-        prepared.remove(music);
     }
 
     @ArtDirectCallHandler
     public boolean isMusicPlaying(int music) {
-        MediaPlayer player = musics.get(music);
-        if (player == null)
-            return false;
-        try {
-            return player.isPlaying();
-        } catch (Throwable t) {
-            return false;
+        synchronized (musicLock) {
+            MediaPlayer player = musics.get(music);
+            if (player == null)
+                return false;
+            try {
+                return player.isPlaying();
+            } catch (Throwable t) {
+                return false;
+            }
         }
     }
 
     @ArtDirectCallHandler
     public void setMusicLooping(int music, boolean looping) {
-        MediaPlayer player = musics.get(music);
-        if (player == null)
-            return;
-        try {
-            player.setLooping(looping);
-        } catch (Throwable t) {
-            Log.warn("audio: cannot loop music " + music + ": " + t);
+        synchronized (musicLock) {
+            MediaPlayer player = musics.get(music);
+            if (player == null)
+                return;
+            try {
+                player.setLooping(looping);
+            } catch (Throwable t) {
+                Log.warn("audio: cannot loop music " + music + ": " + t);
+            }
         }
     }
 
     @ArtDirectCallHandler
     public void setMusicVolume(int music, float volume) {
-        MediaPlayer player = musics.get(music);
-        if (player == null)
-            return;
-        player.setVolume(volume, volume);
+        synchronized (musicLock) {
+            MediaPlayer player = musics.get(music);
+            if (player == null)
+                return;
+            player.setVolume(volume, volume);
+        }
     }
 
     @ArtDirectCallHandler
     public void setMusicPan(int music, float pan, float volume) {
-        MediaPlayer player = musics.get(music);
-        if (player == null)
-            return;
-        float[] gains = gains(pan, volume);
-        player.setVolume(gains[0], gains[1]);
+        synchronized (musicLock) {
+            MediaPlayer player = musics.get(music);
+            if (player == null)
+                return;
+            float[] gains = gains(pan, volume);
+            player.setVolume(gains[0], gains[1]);
+        }
     }
 
     @ArtDirectCallHandler
     public float getMusicPosition(int music) {
-        MediaPlayer player = musics.get(music);
-        if (player == null)
-            return 0f;
-        try {
-            return player.getCurrentPosition() / 1000f;
-        } catch (Throwable t) {
-            return 0f;
+        synchronized (musicLock) {
+            MediaPlayer player = musics.get(music);
+            if (player == null)
+                return 0f;
+            try {
+                return player.getCurrentPosition() / 1000f;
+            } catch (Throwable t) {
+                return 0f;
+            }
         }
     }
 
     @ArtDirectCallHandler
     public void setMusicPosition(int music, float seconds) {
-        MediaPlayer player = musics.get(music);
-        if (player == null)
-            return;
-        try {
-            if (!prepared.contains(music)) {
-                player.prepare();
-                prepared.add(music);
+        synchronized (musicLock) {
+            MediaPlayer player = musics.get(music);
+            if (player == null)
+                return;
+            try {
+                if (!prepared.contains(music)) {
+                    player.prepare();
+                    prepared.add(music);
+                }
+                player.seekTo((int) (seconds * 1000));
+            } catch (Throwable t) {
+                Log.warn("audio: cannot seek music " + music + ": " + t);
             }
-            player.seekTo((int) (seconds * 1000));
-        } catch (Throwable t) {
-            Log.warn("audio: cannot seek music " + music + ": " + t);
         }
     }
 
     @ArtDirectCallHandler
     public void disposeMusic(int music) {
-        MediaPlayer player = musics.remove(music);
+        MediaPlayer player;
+        synchronized (musicLock) {
+            player = musics.remove(music);
+            prepared.remove(music);
+        }
         if (player != null) {
             player.release();
         }
-        prepared.remove(music);
     }
 
     /** Called when the game disposes its audio: releases the pool and every player. The staged files stay. */
@@ -372,13 +408,21 @@ public class Audio {
         run(() -> {
             for (int sound : new ArrayList<>(streamsOfSound.keySet()))
                 disposeSoundNow(sound);
-            if (pool != null) {
-                pool.release();
-                pool = null;
+            synchronized (poolLock) {
+                if (pool != null) {
+                    pool.release();
+                    pool = null;
+                }
             }
         });
-        for (int music : new ArrayList<>(musics.keySet()))
-            disposeMusic(music);
+        List<MediaPlayer> players;
+        synchronized (musicLock) {
+            players = new ArrayList<>(musics.values());
+            musics.clear();
+            prepared.clear();
+        }
+        for (MediaPlayer player : players)
+            player.release();
     }
 
     //endregion
@@ -398,17 +442,22 @@ public class Audio {
 
     /** The pool is created on the first sound: a game that never plays one never pays for it. */
     private SoundPool pool() {
-        if (pool == null) {
-            AudioAttributes attributes = new AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_GAME)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                    .build();
-            pool = new SoundPool.Builder()
-                    .setAudioAttributes(attributes)
-                    .setMaxStreams(MAX_STREAMS)
-                    .build();
+        SoundPool current = pool;
+        if (current != null)
+            return current;
+        synchronized (poolLock) {
+            if (pool == null) {
+                AudioAttributes attributes = new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_GAME)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build();
+                pool = new SoundPool.Builder()
+                        .setAudioAttributes(attributes)
+                        .setMaxStreams(MAX_STREAMS)
+                        .build();
+            }
+            return pool;
         }
-        return pool;
     }
 
     /**
@@ -423,18 +472,20 @@ public class Audio {
             return null;
 
         File file = new File(dir, fileName(name));
-        try {
-            if (file.isFile() && sameContent(file, data))
+        synchronized (stageLock) {
+            try {
+                if (file.isFile() && sameContent(file, data))
+                    return file;
+                if (!dir.isDirectory() && !dir.mkdirs())
+                    return null;
+                try (OutputStream output = new FileOutputStream(file)) {
+                    output.write(data);
+                }
                 return file;
-            if (!dir.isDirectory() && !dir.mkdirs())
+            } catch (IOException e) {
+                Log.warn("audio: cannot stage " + name + ": " + e);
                 return null;
-            try (OutputStream output = new FileOutputStream(file)) {
-                output.write(data);
             }
-            return file;
-        } catch (IOException e) {
-            Log.warn("audio: cannot stage " + name + ": " + e);
-            return null;
         }
     }
 

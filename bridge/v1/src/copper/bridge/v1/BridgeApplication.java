@@ -157,6 +157,7 @@ public class BridgeApplication implements Application {
             Log.error(t);
         }
 
+        JvmCall.disposeAudio();
         graphics.disposeContext();
         Log.info("game loop ended");
     }
